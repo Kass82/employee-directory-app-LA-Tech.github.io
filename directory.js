@@ -45,6 +45,54 @@ function normalizeText(value = '') {
 const sortFilter = document.querySelector('#sort-filter');
 const clearButton = document.querySelector('#clear-button, #clearSearch');
 const resultsCount = document.querySelector('#results-count');
+const roleFilter=document.querySelector('#role-filter');
+const locationFilter=document.querySelector('#location-filter');
+const skillFilter=document.querySelector('#skill-filter');
+const initialDirectoryQuery=new URLSearchParams(location.search);
+let directoryRefinementsReady=false;
+if(initialDirectoryQuery.has('q'))searchInput.value=initialDirectoryQuery.get('q').slice(0,240);
+if(['relevance','az','za','department'].includes(initialDirectoryQuery.get('sort')))sortFilter.value=initialDirectoryQuery.get('sort');
+function extraDirectoryFilters(){return {role:roleFilter?.value||'all',location:locationFilter?.value||'all',skill:skillFilter?.value||'all'};}
+function populateDirectoryRefinements(){
+ const fields=[['role',roleFilter,'All roles'],['location',locationFilter,'All locations'],['skill',skillFilter,'All skills']];
+ for(const [key,select,label]of fields){
+  if(!select)continue;
+  const previous=directoryRefinementsReady?select.value:initialDirectoryQuery.get(key)||'all';
+  const values=window.EmployeeSearch?.facets(employees,key)||[];
+  const all=document.createElement('option');all.value='all';all.textContent=label;
+  select.replaceChildren(all);
+  for(const entry of values){const option=document.createElement('option');option.value=entry.value;option.textContent=entry.label;select.append(option);}
+  select.value=[...select.options].some(o=>o.value===previous)?previous:'all';
+ }
+ if(!directoryRefinementsReady){
+  const dept=initialDirectoryQuery.get('department');
+  if(dept&&[...departmentFilter.options].some(o=>o.value===dept))departmentFilter.value=dept;
+ }
+ directoryRefinementsReady=true;
+}
+function syncDirectoryFilters(){
+ const container=document.querySelector('#active-search-filters');
+ if(container){
+  container.replaceChildren();
+  const entries=[{label:'Search',value:searchInput.value.trim(),control:searchInput,clear:''},...[
+   ['Department',departmentFilter],['Role',roleFilter],['Location',locationFilter],['Skill',skillFilter]
+  ].filter(([,control])=>control&&control.value!=='all').map(([label,control])=>({label,value:control.selectedOptions[0]?.textContent||control.value,control,clear:'all'}))];
+  for(const entry of entries.filter(e=>e.value)){
+   const button=document.createElement('button');button.type='button';button.className='active-filter-chip';
+   button.textContent=entry.label+': '+entry.value+' ×';button.setAttribute('aria-label','Remove '+entry.label.toLowerCase()+' filter: '+entry.value);
+   button.addEventListener('click',()=>{entry.control.value=entry.clear;renderEmployees();entry.control.focus();});
+   container.append(button);
+  }
+  container.hidden=!container.childElementCount;
+ }
+ const url=new URL(location.href);
+ const values={q:searchInput.value.trim(),department:departmentFilter.value,...extraDirectoryFilters(),sort:sortFilter.value};
+ for(const [key,value]of Object.entries(values)){if(!value||value==='all'||(key==='sort'&&value==='relevance'))url.searchParams.delete(key);else url.searchParams.set(key,value);}
+ if(!requestedProfileId)url.searchParams.delete('employee');
+ if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
+[roleFilter,locationFilter,skillFilter].forEach(select=>select?.addEventListener('change',renderEmployees));
+
 const employeeList = document.querySelector('#employee-list');
 const departmentMembers = document.querySelector('#department-members');
 
@@ -1096,9 +1144,9 @@ function setDirectoryView(view) {
 
 function renderDepartmentPills() {
     const container = document.querySelector('#department-pills');
-    const departments = [...new Set(employees.map(e => e.department).filter(Boolean))].sort();
+    const departments = window.EmployeeSearch ? window.EmployeeSearch.facets(employees,'department').map(item=>item.label) : [...new Set(employees.map(e => e.department).filter(Boolean))].sort();
     const options = [{ name: 'All', value: 'all', count: employees.length }, ...departments.map(name => ({
-        name, value: name.toLowerCase(), count: employees.filter(e => String(e.department || '').toLowerCase() === name.toLowerCase()).length
+        name, value: (window.EmployeeSearch?.normalize||normalizeText)(name), count: employees.filter(e => (window.EmployeeSearch?.normalize||normalizeText)(e.department) === (window.EmployeeSearch?.normalize||normalizeText)(name)).length
     }))];
     container.replaceChildren(...options.map(option => {
         const button = document.createElement('button');
@@ -1332,7 +1380,8 @@ function renderEmployees() {
     const selectedSort =
         sortFilter.value;
 
-    const matchingEmployees = employees.filter(employee => {
+    const searchMatches=window.EmployeeSearch?.search(employees,query,{department:selectedDepartment,...extraDirectoryFilters()});
+    const matchingEmployees = searchMatches ? searchMatches.map(result=>result.employee) : employees.filter(employee => {
         const searchableText = [
             employee.name,
             employee.title,
@@ -1350,10 +1399,19 @@ function renderEmployees() {
             String(employee.department || '')
                 .toLowerCase() === selectedDepartment;
 
-        return matchesSearch && matchesDepartment;
+        const extra=extraDirectoryFilters();
+        const norm=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+        const matchesExtra=(extra.role==='all'||norm(employee.title)===extra.role)
+          &&(extra.location==='all'||norm(employee.location)===extra.location)
+          &&(extra.skill==='all'||(Array.isArray(employee.skills)&&employee.skills.some(s=>norm(s)===extra.skill)));
+        return matchesSearch && matchesDepartment && matchesExtra;
     });
 
-    matchingEmployees.sort((employeeA, employeeB) => {
+    if(selectedSort!=='relevance'||!searchMatches) matchingEmployees.sort((employeeA, employeeB) => {
+        if(selectedSort==='department'){
+            const departmentOrder=String(employeeA.department||'').localeCompare(String(employeeB.department||''),undefined,{sensitivity:'base'});
+            if(departmentOrder)return departmentOrder;
+        }
         const nameA =
             String(employeeA.name || '').trim();
 
@@ -1371,6 +1429,7 @@ function renderEmployees() {
             : comparison;
     });
 
+    syncDirectoryFilters();
     resultsCount.textContent =
         `Showing ${matchingEmployees.length} of ${employees.length} ${
             employees.length === 1
@@ -1389,7 +1448,7 @@ function renderEmployees() {
 
         message.className = 'empty-state';
         message.textContent =
-            'No employees found. Try another search.';
+            'No employees found. Try a shorter search or remove one of the active filters.';
 
         employeeList.appendChild(message);
         const row = document.createElement('tr');
@@ -1435,6 +1494,7 @@ sortFilter.addEventListener(
 if (clearButton) {
     clearButton.addEventListener('click', () => {
         searchInput.value = '';
+        [roleFilter,locationFilter,skillFilter].forEach(select=>{if(select)select.value='all';});
         departmentFilter.value = 'all';
         sortFilter.value = 'az';
         renderEmployees();
@@ -1472,13 +1532,14 @@ async function loadEmployees() {
         const all = document.createElement('option');
         all.value = 'all'; all.textContent = 'All Departments';
         departmentFilter.append(all);
-        const departments = [...new Set(employees.map(e => e.department).filter(Boolean))].sort();
+        const departments = window.EmployeeSearch ? window.EmployeeSearch.facets(employees,'department').map(item=>item.label) : [...new Set(employees.map(e => e.department).filter(Boolean))].sort();
         for (const department of departments) {
             const option = document.createElement('option');
-            option.value = department.toLowerCase(); option.textContent = department;
+            option.value = (window.EmployeeSearch?.normalize||normalizeText)(department); option.textContent = department;
             departmentFilter.append(option);
         }
         departmentFilter.value = [...departmentFilter.options].some(o => o.value === selected) ? selected : 'all';
+        populateDirectoryRefinements();
         renderEmployees();
         status.hidden = true;
         if (requestedProfileId !== null) {

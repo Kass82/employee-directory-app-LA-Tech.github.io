@@ -109,14 +109,15 @@ test('every department card has an arrow, and it is hidden from screen readers',
   w.close();
 });
 
-test('social links are readable text in the current profile', async () => {
+test('social links have accessible names in the current profile', async () => {
   const w = await setup([{ id: '1', name: 'X', title: 'T', department: 'Design', email: 'x@example.com', linkedin: 'https://www.linkedin.com/in/x' }]);
   const d = w.document;
   d.querySelector('#employee-list .profile-button').click();
   const link = d.querySelector('.profile-modal .social-links a');
   assert.ok(link);
-  assert.equal(d.querySelector('.profile-modal .social-links img'), null);
-  assert.equal(link.textContent, 'LinkedIn');
+  assert.equal(link.getAttribute('aria-label'), 'LinkedIn');
+  assert.equal(link.querySelector('img').alt, 'LinkedIn');
+  assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
   assert.equal(link.getAttribute('href'), 'https://www.linkedin.com/in/x');
   w.close();
 });
@@ -271,3 +272,4 @@ test('unknown departments get a safe code and no invented tags', async () => {
     assert.equal(card.querySelector('.department-tags').hidden, true);
   } finally { w.close(); }
 });
+

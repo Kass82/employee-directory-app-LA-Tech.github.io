@@ -1,6 +1,6 @@
-# The People — Employee Directory
+# Pictionary — Employee Discovery & Connection
 
-An employee directory built by LA Tech Rising interns with project guidance from Omid Ahmadi. The app helps people find teammates, explore departments, and connect through public profiles.
+Pictionary is an employee discovery and connection app created and maintained by Omid Ahmadi. It is his independent product, focused on helping people find the right teammate, organize employee information, support onboarding, connect directly, and arrange meetings.
 
 [Open the live website](https://siromidahmadi.github.io/employee-directory-app/)
 
@@ -165,23 +165,31 @@ The department and profile tests execute the active `directory.js`. The syntax-c
 
 Before merging, also review the current Directory search/filter combinations, profile links, empty states, navigation, phone layout, keyboard interactions, themes, clocks, and admin form behavior. Use an isolated backend for disposable test records.
 
-## Contributing
+## Development workflow
 
-1. Check your Jira assignment and coordinate shared markup/data fields in Slack.
-2. Pull the latest `main` and create a branch for your task.
-3. Keep changes focused on your assigned feature.
-4. Review your diff and complete the relevant checks.
-5. Stage only the intended files, commit, and push your branch.
-6. Open a pull request with the change summary and verification notes.
-7. Share the PR in Slack and wait for review before merging.
+1. Review the current product requirement and create a focused branch.
+2. Keep changes compatible with the existing plain HTML/CSS/JavaScript app.
+3. Use fictional employees in automated tests.
+4. Run the relevant checks, review the diff, and verify keyboard and mobile behavior.
+5. Open a pull request with the behavior change and validation notes.
 
-Avoid committing passwords, local environment files, editor metadata, or another copy of the project folder.
+Do not commit credentials, local environment files, dependencies, or duplicate project copies.
 
-## Work still in progress
+## Product direction
 
-The detailed Week 6 Departments & Teams design remains an implementation target. Its expanded team search, division filter, Create Team flow, openings details, guild proposals/membership, and Quick Invite are not all implemented in the current page. Treat task images and planning notes as design references, not a list of completed features.
+This is Omid Ahmadi's independently maintained app. The next priorities are search and organization, followed by onboarding, employee connections, and meeting scheduling. Planned capabilities are not claims of completed functionality.
 
-GitHub Pages deployment success confirms publishing completed; it does not replace functional or visual testing.
+### Search and organization
+
+- Home and Directory share a relevance-ranked, accent-insensitive search engine.
+- Exact names, relevant roles, and skills rank above incidental biography text; small spelling errors in longer words are tolerated.
+- Quoted phrases search as a phrase. Multiple words can match across employee fields.
+- Combine department, role, location, and skill filters.
+- Remove individual active filters or clear them all.
+- Share Directory search/filter state through its URL.
+- Home previews the eight most relevant matches and links to the full filtered Directory.
+- Department, role, location, and skill choices come from saved public employee profiles. Empty or placeholder values are not invented.
+- `employee-search.js` contains the shared search logic; `search-organization.css` contains the additional responsive filter styles.
 
 ## Ownership and reuse
 
@@ -193,14 +201,14 @@ See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). This n
 
 The Directory stays public. Only the account listed in the server-side owner and administrator tables may sign in to manage employees. Use [Owner sign in](https://siromidahmadi.github.io/employee-directory-app/admin.html#login-title) with the owner's existing email and password. Passwords are not stored in this repository.
 
-The shared intern account is disabled, its administrator membership and sessions were revoked, and shared-account provisioning is retired. The former external chat/calendar databases remain disconnected. Chat and meetings now use this project with separate invitation-only permissions. Only the owner can edit the Directory.
+Legacy shared-account access and provisioning have been retired. The former external chat/calendar databases remain disconnected. Chat and meetings now use this project with separate invitation-only permissions. Only the owner can edit the Directory.
 
 ## Messaging and meetings
 
 Adapted from [Miguel Arias’s chat PR #104](https://github.com/siromidahmadi/employee-directory-app/pull/104), his notification/mobile updates [#112](https://github.com/siromidahmadi/employee-directory-app/pull/112), and [Kassandra Vera’s scheduling PR #111](https://github.com/siromidahmadi/employee-directory-app/pull/111). The original quick prompts, conversation layout, profile entry point, live updates, and one-hour meetings are retained and connected to the owner’s database. Minute selections are preserved; meeting lists are limited to the actual participant pair.
 
 - Public Directory visitors can open **Messages** or **Message & meet** from a profile, then sign in if invited.
-- The owner opens Messages and creates a **private, single-use invite link** for an employee. Share the link privately with that person; the app does not send email. They can choose a password after accepting the invitation. No former intern is automatically invited again.
+- The owner opens Messages and creates a **private, single-use invite link** for an employee. Share the link privately with that person; the app does not send email. They can choose a password after accepting the invitation. Directory profiles do not automatically receive an account or invitation.
 - Invited members can message other active members and schedule one-hour meetings. Messages and meetings are private to their participants. Only the organizer can cancel a meeting. Dates use the browser’s local time zone and are stored as UTC. Scheduling does not send an email or add to Google/Outlook calendars.
 - Only the owner can invite or revoke members. Invitations never grant employee editing, GitHub, or Supabase dashboard access. Public account registration stays disabled.
 - `collaboration.sql` defines the tables, row policies, private membership helper, and Realtime publication. `invite-chat-member` is the owner-checked server function; its secret credentials never reach the browser. Set the permitted Auth redirect to `https://siromidahmadi.github.io/employee-directory-app/chat-login.html?setup=1`.

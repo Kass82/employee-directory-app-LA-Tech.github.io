@@ -218,8 +218,8 @@
             return;
         }
         const terms = query.split(/\s+/);
-        const matches = people.filter(employee => terms.every(term => searchable(employee).includes(term)));
-        matches.forEach((employee, i) => {
+        const matches = window.EmployeeSearch ? window.EmployeeSearch.search(people,query).map(result=>result.employee) : people.filter(employee => terms.every(term => searchable(employee).includes(term)));
+        matches.slice(0,8).forEach((employee, i) => {
             const entry = {
                 label: employee.name || 'Teammate',
                 description: [employee.title, employee.department, employee.location,
@@ -267,7 +267,13 @@
             });
             results.append(reset);
         }
-        else status.textContent = `${matches.length} matching ${matches.length === 1 ? 'person' : 'people'}. Choose a result to open their profile.`;
+        else {
+            const all=document.createElement('a');all.className='spotlight-view-all';
+            all.href='directory.html?q='+encodeURIComponent(input.value.trim())+'#directory';
+            all.textContent='View all '+matches.length+' '+(matches.length===1?'match':'matches')+' in the directory →';
+            results.append(all);
+            status.textContent=`${matches.length} matching ${matches.length===1?'person':'people'}. Showing the most relevant profiles first.`;
+        }
     }
     input.addEventListener('input', render);
     input.addEventListener('directory-search-sync', render);

@@ -1,0 +1,20 @@
+/* Focused search refinements; respects the existing light and dark themes. */
+.department-search-controls{align-items:end;margin-bottom:24px}
+.department-search-controls input,.department-search-controls button{width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid #bdc8d8;border-radius:9px;background:#fff;color:#173358;font:inherit;font-size:14px}
+.darkMode .department-search-controls input,.darkMode .department-search-controls button{background:#142138;color:#e2eaf7;border-color:#526781}
+.directory-refinements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.directory-refinements .filter-field{min-width:0}
+.directory-refinements label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+.directory-refinements select{width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid #bdc8d8;border-radius:9px;background:#fff;color:#173358;font:inherit;font-size:14px}
+.directory-search-help{font-size:13px;line-height:1.6;color:#51627b;margin:12px 0}
+.active-search-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.active-search-filters[hidden]{display:none}
+.active-filter-chip{min-height:36px;max-width:100%;padding:7px 11px;border:1px solid #adc0dc;border-radius:999px;background:#eaf1fb;color:#193f73;font:500 12px/1.5 Inter,Arial,sans-serif;overflow-wrap:anywhere;cursor:pointer}
+.active-filter-chip:hover{background:#d8e7fc}
+.active-filter-chip:focus-visible,.directory-refinements select:focus-visible,.spotlight-view-all:focus-visible{outline:3px solid #3a87ef;outline-offset:3px}
+.darkMode .directory-refinements select{background:#142138;color:#e2eaf7;border-color:#526781}
+.darkMode .directory-search-help{color:#b9c8db}
+.darkMode .active-filter-chip{background:#1d3454;color:#dfebff;border-color:#607fa8}
+.spotlight-view-all{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;color:#c8b5ff;font:500 14px/1.5 Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.directory-refinements{grid-template-columns:minmax(0,1fr);gap:12px}.active-filter-chip{min-height:44px}}
+
