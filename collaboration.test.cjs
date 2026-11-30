@@ -7,15 +7,35 @@ const read=p=>fs.readFileSync(p,'utf8');
 const tick=()=>new Promise(r=>setImmediate(r));
 const owner='10000000-0000-4000-8000-000000000001',peer='20000000-0000-4000-8000-000000000002',third='30000000-0000-4000-8000-000000000003';
 const member=(id,name)=>({user_id:id,employee_id:id,active:true,employee:{id,name,email:name+'@example.com'}});
-async function setup({sendFails=false,meetingFails=false,ownerAccess=false}={}){
- const w=new JSDOM(read('messaging.html'),{runScripts:'outside-only',url:'https://example.com/messaging.html?recipient='+peer}).window;
+async function setup({sendFails=false,meetingFails=false,ownerAccess=false,query='?recipient='+peer,employees=[]}={}){
+ const w=new JSDOM(read('messaging.html'),{runScripts:'outside-only',url:'https://example.com/messaging.html'+query}).window;
  let callback,current={id:owner,member:member(owner,'Owner')},sent=[],scheduled=[],callbacks={},unsubscribed=0;
  const saved={id:'message-one',sender_id:peer,recipient_id:owner,body:'<img src=x onerror=alert(1)>',created_at:'2026-01-01T12:00:00Z'};
  w.ChatStore={current:async()=>current,members:async()=>[member(owner,'Owner'),member(peer,'Peer'),member(third,'Third')],messages:async()=>[saved],markRead:async()=>{},meetings:async()=>[],send:async(a,b,body)=>{if(sendFails)throw Error('offline');sent.push({a,b,body});return {id:'sent-one',sender_id:a,recipient_id:b,body,created_at:new Date().toISOString()};},schedule:async(a,b,date)=>{if(meetingFails)throw Error('offline');scheduled.push({a,b,date});},subscribe:(table,cb)=>{callbacks[table]=cb;return ()=>{unsubscribed++}},revoke:async()=>{}};
- w.EmployeeStore={getAdmin:async()=>ownerAccess?{id:owner}:null,list:async()=>[],onAuthChange:fn=>{callback=fn},signOut:async()=>{current=null}};
+ w.EmployeeStore={getAdmin:async()=>ownerAccess?{id:owner}:null,list:async()=>employees,onAuthChange:fn=>{callback=fn},signOut:async()=>{current=null}};
  w.eval(read('messaging.js'));await tick();await tick();
  return {w,sent,scheduled,callbacks,get unsubscribed(){return unsubscribed},authChange:()=>callback()};
 }
+test('unavailable profile links name the teammate and keep tools hidden until selection',async()=>{
+ const {w}=await setup({query:'?employee=uninvited',ownerAccess:true,employees:[{id:'uninvited',name:'Unavailable Teammate'}]});
+ try{
+  const byId=id=>w.document.getElementById(id);
+  const select=byId('chat-recipient'),tools=byId('chat-tools'),status=byId('message-status');
+  assert.equal(select.value,'');
+  assert.equal(tools.hidden,true);
+  assert.match(status.textContent,/Unavailable Teammate is unavailable for chat/);
+  assert.match(status.textContent,/Chat invitations/);
+  select.value=peer;
+  select.dispatchEvent(new w.Event('change'));
+  await tick();
+  assert.equal(tools.hidden,false);
+  assert.equal(byId('recipient-name').textContent,'Peer');
+  assert.equal(status.textContent,'Conversation ready.');
+  select.value='';
+  select.dispatchEvent(new w.Event('change'));
+  assert.equal(tools.hidden,true);
+ }finally{w.close();}
+});
 test('restored chat renders safe saved text, quick prompts, sends once and deduplicates realtime echoes',async()=>{
  const s=await setup();try{const d=s.w.document;
  assert.equal(d.querySelector('#chat-owner-panel').hidden,true);

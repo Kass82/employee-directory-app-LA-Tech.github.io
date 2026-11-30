@@ -25,6 +25,7 @@
         <label for="chat-recipient">Chat with</label><select id="chat-recipient"><option value="">Choose an invited teammate</option></select>
         <h2 id="recipient-name">Choose a teammate</h2>
         <p id="chat-access-note">Only people invited by the owner can use chat. Directory editing remains owner-only.</p>
+        <p id="message-status" role="status"></p>
 
         <section id="chat-owner-panel" hidden aria-labelledby="chat-owner-heading">
           <h2 id="chat-owner-heading">Chat invitations</h2>
@@ -35,8 +36,7 @@
           <div id="invite-link-panel" hidden><label for="chat-invite-link">Private, single-use link</label><input id="chat-invite-link" readonly autocomplete="off"><button id="copy-chat-invite" type="button">Copy link</button><button id="clear-chat-invite" type="button">Hide link</button></div>
           <ul id="chat-member-list" aria-label="Chat access"></ul>
         </section>
-        <p id="message-status" aria-live="polite"></p>
-
+        <div id="chat-tools" hidden>
         <section
             id="conversation"
             aria-live="polite"
@@ -80,7 +80,6 @@
             </button>
         </form>
 
-        <div>
             <section class="meeting-tools">
                  <h2>Schedule a 1:1</h2>
 
@@ -106,7 +105,7 @@
     <script src="supabase-config.js"></script>
     <script src="employee-store.js?v=collaboration-1"></script>
     <script src="chat-store.js?v=collaboration-1"></script>
-    <script src="messaging.js?v=collaboration-2"></script>
+    <script src="messaging.js?v=recipient-state-1"></script>
     
 </body>
 </html>

@@ -3,11 +3,12 @@
 (function(){
  'use strict';
  const store=window.ChatStore,byId=id=>document.getElementById(id);
+ const chatTools=byId('chat-tools');
  const conversation=byId('conversation'),messageForm=byId('message-form'),messageComposer=byId('message-composer'),messageStatus=byId('message-status'),recipientName=byId('recipient-name');
  const select=byId('chat-recipient'),sendButton=messageForm.querySelector('button[type="submit"]'),meetingButton=byId('schedule-button'),dateInput=byId('meeting-date'),timeInput=byId('meeting-time');
  let currentUser=null,recipientId='',people=[],chatReady=false,version=0,stops=[],owner=false,authVersion=0;
  const seen=new Set();
- function controls(ready){chatReady=ready;sendButton.disabled=!ready;messageComposer.disabled=!ready;meetingButton.disabled=!ready;document.querySelectorAll('[data-prompt]').forEach(b=>b.disabled=!ready);}
+ function controls(ready){chatReady=ready;chatTools.hidden=!ready;sendButton.disabled=!ready;messageComposer.disabled=!ready;meetingButton.disabled=!ready;document.querySelectorAll('[data-prompt]').forEach(b=>b.disabled=!ready);}
  function clearInvite(){byId('chat-invite-link').value='';byId('invite-link-panel').hidden=true;}
  function cleanup(){version++;stops.forEach(stop=>stop());stops=[];controls(false);conversation.replaceChildren();messageComposer.value='';dateInput.value='';timeInput.value='';byId('meeting-list').replaceChildren();seen.clear();clearInvite();}
  function displayMessage(message){
@@ -78,10 +79,11 @@
  async function populateRecipients(){
   const old=select.value;select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Choose an invited teammate';select.append(empty);
   people.filter(m=>m.active&&m.user_id!==currentUser.id).forEach(m=>{const option=document.createElement('option');option.value=m.user_id;option.textContent=m.employee?.name||'Teammate';select.append(option);});
-  select.value=old;
+  select.value=Array.from(select.options).some(option=>option.value===old)?old:'';
  }
  async function initialize(){
   const request=++authVersion;cleanup();byId('chat-workspace').hidden=true;
+  messageStatus.textContent='';recipientName.textContent='Choose a teammate';
   try{
    const user=await store.current();if(request!==authVersion)return;
    if(!user){const url=new URL('chat-login.html',location.href);for(const key of ['employee','recipient']){const value=new URLSearchParams(location.search).get(key);if(value)url.searchParams.set(key,value);}location.replace(url.href);return;}
@@ -89,9 +91,24 @@
    byId('chat-session').textContent='Signed in as '+(user.member.employee?.name||user.email);byId('chat-workspace').hidden=false;
    byId('meeting-timezone').textContent='One hour · Times shown in '+Intl.DateTimeFormat().resolvedOptions().timeZone+'.';
    await populateRecipients();await ownerPanel();
-   const params=new URLSearchParams(location.search),target=people.find(m=>m.active&&m.user_id!==user.id&&(m.user_id===params.get('recipient')||m.employee_id===params.get('employee')));
-   if(target){select.value=target.user_id;await loadChat();}
-   else if(params.has('employee')||params.has('recipient'))messageStatus.textContent='This person has not been invited to chat. The owner can invite them using Chat invitations.';
+   const params=new URLSearchParams(location.search);
+   const employeeId=params.get('employee'),linkedRecipient=params.get('recipient');
+   const linkedMember=people.find(m=>m.user_id===linkedRecipient||m.employee_id===employeeId);
+   if(linkedMember?.active&&linkedMember.user_id!==user.id){select.value=linkedMember.user_id;await loadChat();}
+   else if(employeeId||linkedRecipient){
+    select.value='';
+    const selectionVersion=version;
+    let name=linkedMember?.employee?.name;
+    if(!name&&employeeId){
+     try{const employees=await window.EmployeeStore.list();name=employees.find(employee=>employee.id===employeeId)?.name;}catch{}
+    }
+    if(request!==authVersion||selectionVersion!==version)return;
+    const subject=name||'The teammate from this link';
+    messageStatus.textContent=linkedMember?.user_id===user.id
+     ? 'This link opens your own profile. Choose another teammate to start a conversation.'
+     : subject+' is unavailable for chat. '+(owner?'Use Chat invitations to grant access, or choose another teammate.':'Choose another teammate or ask the owner about chat access.');
+   }
+   else if(select.value)await loadChat();
    else if(people.filter(m=>m.active).length===1)messageStatus.textContent=owner?'Use Chat invitations to invite a teammate and start chatting or scheduling.':'No other chat participants are available yet.';
   }catch{if(request===authVersion){byId('chat-workspace').hidden=false;messageStatus.textContent='Chat could not load. Reload the page to retry.';}}
  }
