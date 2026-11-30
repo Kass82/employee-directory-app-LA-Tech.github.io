@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="directory.css?v=larger-profile-popup-28">
   <link rel="stylesheet" href="theme-changer.css?v=theme-11">
   <link rel="stylesheet" href="kinetic-nav.css?v=kinetic-sentence-14">
-  <link rel="stylesheet" href="liquid-navigation.css?v=liquid-nav-15">
+  <link rel="stylesheet" href="glow-menu.css?v=1">
   <link rel="stylesheet" href="departments-page.css?v=1">
   <link rel="stylesheet" href="directory-chat.css?v=1">
   <link rel="stylesheet" href="collaboration-actions.css?v=1">
@@ -52,15 +52,7 @@
       </div>
       <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation"
         aria-expanded="false">☰</button>
-      <nav class="nav-links liquid-navigation" id="primary-navigation" aria-label="Main navigation">
-        <svg class="liquid-defs" aria-hidden="true" width="0" height="0">
-          <defs>
-            <filter id="directory-nav-goo" x="-30%" y="-70%" width="160%" height="240%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
-              <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" />
-            </filter>
-          </defs>
-        </svg><span class="liquid-layer" aria-hidden="true"><span class="liquid-pill"></span></span>
+      <nav class="nav-links glow-menu" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="#directory">Directory</a>
         <a href="#Departments">Departments</a>
@@ -68,7 +60,7 @@
         <a href="#Contact">Contact</a>
         <a id="admin-login-link" href="admin.html#login-title">Owner sign in</a>
         <button id="logout-button" class="logout-button" type="button" hidden>Sign out</button>
-        <span class="liquid-divider" aria-hidden="true"></span>
+        <span class="glow-divider" aria-hidden="true"></span>
         <button id="darkModeToggle" class="theme-changer" type="button" aria-label="Switch to dark mode"
           aria-pressed="false" title="Switch to dark mode"><svg class="changer-sun" viewBox="0 0 24 24"
             aria-hidden="true">
@@ -329,7 +321,7 @@
   <script src="notifications.js?v=collaboration-1"></script>
   <script src="directory-auth.js?v=profile-avatar-2"></script>
   <script src="kinetic-text.js?v=kinetic-sentence-14"></script>
-  <script src="liquid-navigation.js?v=liquid-nav-15"></script>
+  <script src="glow-menu.js?v=1"></script>
   <script src="guild.js?v=groups-1"></script>
 </body>
 
