@@ -483,3 +483,52 @@ body.darkMode .employee-card{background:var(--panel);color:var(--ink)}body.darkM
 .profile-fullscreen .full-profile .modal-close{position:absolute;top:16px;right:16px;z-index:5;box-shadow:var(--shadow);border:1px solid var(--line)}
 .profile-fullscreen .full-profile .profile-message-card{margin-bottom:8px}
 @media(max-width:640px){.profile-modal.profile-fullscreen{padding:12px}.profile-fullscreen .profile-modal-content.full-profile{max-height:calc(100svh - 24px);border-radius:14px}.profile-fullscreen .full-profile .profile-header{gap:14px;padding:22px 38px 22px 16px}.profile-fullscreen .full-profile .modal-close{top:10px;right:10px}}
+
+/* Portrait view */
+.portrait-grid { gap: 24px; }
+.employee-portrait { min-width: 0; }
+.portrait-photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    aspect-ratio: 4 / 5;
+}
+.portrait-photo .portrait-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    font-size: clamp(2rem, 5vw, 4rem);
+}
+.portrait-photo .portrait-avatar img { object-position: center 35%; }
+.portrait-photo .social-links {
+    position: absolute;
+    inset: auto 0 0;
+    justify-content: flex-end;
+    padding: 12px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 65%));
+}
+.portrait-photo .social-links a {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    background: var(--panel);
+}
+.employee-portrait h3 { margin-top: 10px; }
+.employee-portrait .profile-button {
+    padding: 4px 0;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.employee-portrait .profile-button:hover { background: transparent; text-decoration: underline; }
+.employee-portrait p { color: var(--muted); overflow-wrap: anywhere; }
+@media (hover: hover) and (pointer: fine) {
+    .portrait-photo .social-links { opacity: 0; transition: opacity .2s ease; }
+    .employee-portrait:hover .social-links,
+    .employee-portrait:focus-within .social-links { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .portrait-photo .social-links { transition: none; }
+}

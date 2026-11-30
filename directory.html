@@ -123,10 +123,12 @@
         </div>
         <div class="directory-toolbar">
           <div class="view-switch" role="group" aria-label="Directory view">
-            <button id="viewGridBtn" type="button" aria-pressed="true" aria-controls="employee-list"><span
+            <button id="viewGridBtn" type="button" data-directory-view="grid" aria-pressed="true" aria-controls="employee-list"><span
                 class="material-symbols-outlined" aria-hidden="true">grid_view</span> Grid</button>
-            <button id="viewTableBtn" type="button" aria-pressed="false" aria-controls="employee-table-view"><span
+            <button id="viewTableBtn" type="button" data-directory-view="table" aria-pressed="false" aria-controls="employee-table-view"><span
                 class="material-symbols-outlined" aria-hidden="true">table_rows</span> Table</button>
+            <button id="viewPortraitsBtn" type="button" data-directory-view="portraits" aria-pressed="false" aria-controls="employee-portraits"><span
+                class="material-symbols-outlined" aria-hidden="true">portrait</span> Portraits</button>
           </div>
           <a class="add-teammate" href="admin.html" hidden>+ Add Teammate</a>
         </div>
@@ -163,6 +165,7 @@
       </section>
       <p id="results-count" aria-live="polite"></p>
       <section id="employee-list" class="employee-grid" aria-label="Employee profiles"></section>
+      <section id="employee-portraits" class="employee-grid portrait-grid" aria-label="Employee portraits" hidden></section>
       <div id="employee-table-view" class="table-wrap" hidden>
         <table class="employee-table">
           <caption class="visually-hidden">Team members matching your search and department filter</caption>

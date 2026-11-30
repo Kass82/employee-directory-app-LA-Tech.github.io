@@ -94,6 +94,8 @@ function syncDirectoryFilters(){
 [roleFilter,locationFilter,skillFilter].forEach(select=>select?.addEventListener('change',renderEmployees));
 
 const employeeList = document.querySelector('#employee-list');
+const portraitList = document.querySelector('#employee-portraits');
+const directoryViewButtons = document.querySelectorAll('[data-directory-view]');
 const departmentMembers = document.querySelector('#department-members');
 
 // Keep the existing logo image and directory link, with a small pointer tilt.
@@ -123,7 +125,7 @@ let activeDepartment = null;
 let employees = [];
 let filteredDepartmentEmployees = [];
 let directoryView = 'grid';
-try { directoryView = localStorage.getItem('directoryView') === 'table' ? 'table' : 'grid'; } catch {}
+try { directoryView = localStorage.getItem('directoryView') || 'grid'; } catch {}
 
 
 function createStatisticsSection() {
@@ -1133,12 +1135,35 @@ function makeEmployeeRow(employee) {
     return row;
 }
 
+function makeEmployeePortrait(employee) {
+    const card = document.createElement('article');
+    card.className = 'employee-portrait';
+    const photo = document.createElement('div');
+    photo.className = 'portrait-photo';
+    photo.append(makeAvatar(employee, 'portrait-avatar'));
+
+    const name = document.createElement('h3');
+    const profile = makeProfileButton(employee);
+    profile.textContent = employee.name;
+    name.append(profile);
+    const title = document.createElement('p');
+    title.textContent = employee.title;
+    card.append(photo, name, title);
+
+    const links = makeSocialLinks(employee);
+    if (links.childElementCount) photo.append(links);
+    return card;
+}
+
 function setDirectoryView(view) {
-    directoryView = view === 'table' ? 'table' : 'grid';
-    employeeList.hidden = directoryView !== 'grid';
-    document.querySelector('#employee-table-view').hidden = directoryView !== 'table';
-    document.querySelector('#viewGridBtn').setAttribute('aria-pressed', String(directoryView === 'grid'));
-    document.querySelector('#viewTableBtn').setAttribute('aria-pressed', String(directoryView === 'table'));
+    directoryView = Array.from(directoryViewButtons).some(button => button.dataset.directoryView === view)
+        ? view
+        : 'grid';
+    directoryViewButtons.forEach(button => {
+        const selected = button.dataset.directoryView === directoryView;
+        button.setAttribute('aria-pressed', String(selected));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+    });
     try { localStorage.setItem('directoryView', directoryView); } catch {}
 }
 
@@ -1438,6 +1463,7 @@ function renderEmployees() {
         }`;
 
     employeeList.replaceChildren();
+    portraitList.replaceChildren();
     const tableBody = document.querySelector('#employee-table-body');
     tableBody.replaceChildren();
     renderDepartmentPills();
@@ -1451,6 +1477,7 @@ function renderEmployees() {
             'No employees found. Try a shorter search or remove one of the active filters.';
 
         employeeList.appendChild(message);
+        portraitList.append(message.cloneNode(true));
         const row = document.createElement('tr');
         const cell = document.createElement('td');
         cell.colSpan = 5;
@@ -1461,6 +1488,7 @@ function renderEmployees() {
     }
 
     employeeList.append(...matchingEmployees.map(makeCard));
+    portraitList.append(...matchingEmployees.map(makeEmployeePortrait));
     tableBody.append(...matchingEmployees.map(makeEmployeeRow));
 }
 
@@ -1510,6 +1538,7 @@ async function loadEmployees() {
     status.textContent = 'Loading employees…';
     status.hidden = false;
     employeeList.setAttribute('aria-busy', 'true');
+    portraitList.setAttribute('aria-busy', 'true');
     document.querySelector('#employee-table-view').setAttribute('aria-busy', 'true');
     try {
         if (!window.EmployeeStore) throw new Error('Connection unavailable');
@@ -1560,11 +1589,13 @@ async function loadEmployees() {
         if (!employees.length) {
             resultsCount.textContent = '';
             employeeList.replaceChildren();
+            portraitList.replaceChildren();
             document.querySelector('#employee-table-body').replaceChildren();
         }
     } finally {
         if (request === directoryRequest) {
             employeeList.setAttribute('aria-busy', 'false');
+            portraitList.setAttribute('aria-busy', 'false');
             document.querySelector('#employee-table-view').setAttribute('aria-busy', 'false');
         }
     }
@@ -1719,9 +1750,9 @@ window.addEventListener('storage', event => {
     applyTheme(themePreference === null ? systemTheme.matches : themePreference === 'enabled');
 });
 
-// Grid and table share the existing search, sorting, and data source.
-document.querySelector('#viewGridBtn').addEventListener('click', () => setDirectoryView('grid'));
-document.querySelector('#viewTableBtn').addEventListener('click', () => setDirectoryView('table'));
+directoryViewButtons.forEach(button => {
+    button.addEventListener('click', () => setDirectoryView(button.dataset.directoryView));
+});
 setDirectoryView(directoryView);
 window.addEventListener('keydown', event => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('.profile-modal')) return;
