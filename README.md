@@ -205,7 +205,7 @@ Legacy shared-account access and provisioning have been retired. The former exte
 
 ## Messaging and meetings
 
-Adapted from [Miguel Arias’s chat PR #104](https://github.com/siromidahmadi/employee-directory-app/pull/104), his notification/mobile updates [#112](https://github.com/siromidahmadi/employee-directory-app/pull/112), and [Kassandra Vera’s scheduling PR #111](https://github.com/siromidahmadi/employee-directory-app/pull/111). The original quick prompts, conversation layout, profile entry point, live updates, and one-hour meetings are retained and connected to the owner’s database. Minute selections are preserved; meeting lists are limited to the actual participant pair.
+Messaging provides quick prompts, conversation views, profile entry points, live updates, and one-hour meetings using the owner’s database. Minute selections are preserved; meeting lists are limited to the actual participant pair.
 
 - Public Directory visitors can open **Messages** or **Message & meet** from a profile, then sign in if invited.
 - The owner opens Messages and creates a **private, single-use invite link** for an employee. Share the link privately with that person; the app does not send email. They can choose a password after accepting the invitation. Directory profiles do not automatically receive an account or invitation.

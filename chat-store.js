@@ -1,4 +1,4 @@
-/* Miguel's shared messaging and Vera's scheduling now use the owner's existing client. */
+/* The existing shared messaging and The existing scheduling now use the owner's existing client. */
 (function () {
  'use strict';
  const client=window.EmployeeStore?.getClient();

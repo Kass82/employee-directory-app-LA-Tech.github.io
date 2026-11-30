@@ -36,7 +36,7 @@ test('send failures preserve the message and switching conversations removes old
  d.querySelector('#chat-recipient').value=third;d.querySelector('#chat-recipient').dispatchEvent(new s.w.Event('change'));await tick();assert.ok(s.unsubscribed>=2);assert.equal(d.querySelector('#message-composer').value,'');
  }finally{s.w.close()}
 });
-test('Vera scheduling preserves minutes, rejects past dates and shows server errors',async()=>{
+test('Meeting scheduling preserves minutes, rejects past dates and shows server errors',async()=>{
  const s=await setup();try{const d=s.w.document;
  d.querySelector('#meeting-date').value='2099-07-20';d.querySelector('#meeting-time').value='14:35';d.querySelector('#schedule-button').click();await tick();
  assert.equal(s.scheduled.length,1);assert.equal(s.scheduled[0].date.getMinutes(),35);assert.equal(s.scheduled[0].a,owner);assert.equal(s.scheduled[0].b,peer);

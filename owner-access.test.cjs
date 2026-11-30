@@ -38,9 +38,9 @@ test('public visitors stay on Directory; only owner sees management and sign out
   logout.click();await tick();assert.equal(logout.hidden,true);assert.equal(login.hidden,false);
  }finally{w.close()}
 });
-test('restored collaboration never loads former external databases or shared intern provisioning',()=>{
+test('restored collaboration never loads external database configurations or legacy shared provisioning',()=>{
  for(const page of ['directory.html','admin.html','chat-login.html','messaging.html']){
-  const html=read(page);assert.doesNotMatch(html,/src="(?:miguel-supabase-config|veraSupabaseConfig|shared-intern-setup)\.js/);assert.doesNotMatch(html,/shared-intern-form/);
+  const html=read(page);const parsed=new JSDOM(html);const configs=[...parsed.window.document.querySelectorAll('script[src]')].map(s=>s.getAttribute('src').split('?')[0]).filter(src=>/config/i.test(src));assert.ok(configs.every(src=>src==='supabase-config.js'));parsed.window.close();assert.doesNotMatch(html,/shared-intern-form/);
  }
  const dom=new JSDOM(read('chat-login.html'));assert.ok(dom.window.document.querySelector('#chat-login-form'));assert.equal(dom.window.document.querySelector('meta[http-equiv="refresh"]'),null);dom.window.close();
 });

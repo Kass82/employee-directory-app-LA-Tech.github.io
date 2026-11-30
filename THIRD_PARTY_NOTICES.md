@@ -7,4 +7,4 @@
 
 The repository's [LICENSE](LICENSE) applies only to materials covered by that notice. Preserve applicable third-party notices when distributing permitted components.
 
-- **Restored chat and scheduling:** adapted from Miguel Arias (PRs #104, #112) and Kassandra Vera (PR #111). Their contributor rights remain unchanged.
+- **Restored chat and scheduling:** source contributions are recorded in [PR #104](https://github.com/siromidahmadi/employee-directory-app/pull/104), [PR #112](https://github.com/siromidahmadi/employee-directory-app/pull/112), and [PR #111](https://github.com/siromidahmadi/employee-directory-app/pull/111). Applicable contributor rights remain unchanged.

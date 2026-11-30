@@ -1,6 +1,5 @@
-/* Adapted from Miguel Arias's chat (PR #104/#112) and Kassandra Vera's
-   scheduling (PR #111). Shared client, invite-only membership and RLS replace
-   the former separate databases and hardcoded employee/account mappings. */
+/* Messaging and scheduling use the shared client, invite-only membership,
+   and row-level security instead of separate databases and hardcoded accounts. */
 (function(){
  'use strict';
  const store=window.ChatStore,byId=id=>document.getElementById(id);

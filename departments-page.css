@@ -1,4 +1,4 @@
-/* Supplemental sections only. Miguel's toolbar and Vera's default cards stay intact. */
+/* Supplemental sections only. The existing toolbar and The existing default cards stay intact. */
 .department-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:30px 0 36px}
 .department-summary article{position:relative;min-width:0;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 2px 6px #10182804}
 .department-summary article>span{float:right;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary)}

@@ -6,7 +6,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const people = [
   { id:'1', name:'Zoë Example', title:'Engineer', department:'Engineering', email:'zoe@example.com', country:'Canada', skills:['JavaScript'] },
   { id:'2', name:'Alex Sample', title:'Designer', department:'Design', email:'alex@example.com', country:'United States', skills:['Figma'] },
-  { id:'3', name:'No Department', title:'Intern', department:'', email:'intern@example.com', skills:[] }
+  { id:'3', name:'No Department', title:'Intern', department:'', email:'associate@example.com', skills:[] }
 ];
 async function setup(openings = {}) {
   const w = new JSDOM(fs.readFileSync('directory.html','utf8'), { runScripts:'outside-only', url:'https://example.com/directory.html#Departments', pretendToBeVisual:true }).window;

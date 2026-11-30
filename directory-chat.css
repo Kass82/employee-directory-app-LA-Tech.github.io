@@ -1,4 +1,4 @@
-/* Integration styles keep the existing Directory and the interns' feature styles. */
+/* Integration styles keep the existing Directory and collaboration styles. */
 .directory-header-tools{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .directory-header-tools .header-search{flex:1;min-width:120px;max-width:240px}
 #header-search-input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}

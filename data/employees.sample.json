@@ -1,156 +1,31 @@
 [
   {
-    "name": "Omid Ahmadi",
-    "title": "Project Manager",
+    "id": "sample-avery",
+    "name": "Avery Example",
+    "title": "Software Engineer",
     "department": "Engineering",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "Aomid6362@gmail.com",
-    "chat_user_id": "37faf8a4-fae2-4bfb-8690-b60d01966179",
-    "image": "img/1.png",
-    "bio": "Omid is a Project Manager who helps organize the team, coordinate tasks, and keep the project moving forward.",
+    "email": "avery@example.com",
+    "image": "",
+    "bio": "Fictional sample profile for local development.",
     "skills": [
-      "Project Management",
-      "Team Coordination",
-      "Communication",
-      "Organization"
-    ],
-    "projects": [
-      "Employee Directory App",
-      "TBD"
-    ],
-    "linkedin": "https://www.linkedin.com/in/ahmadiomid92/",
-    "github": "https://github.com/siromidahmadi",
-    "location": "Los Angeles, CA (PT)"
-  },
-  {
-    "name": "Napier Jacquese",
-    "title": "Team Lead",
-    "department": "Engineering",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "napierj352@gmail.com",
-    "image": "img/2.png",
-    "bio": "Jacquese is a Team Lead who supports team collaboration, helps organize tasks, and contributes to the development of the project.",
-    "skills": [
-      "Leadership",
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
-    "projects": [
-      "Employee Directory App",
-      "TBD"
-    ],
-    "linkedin": "https://www.linkedin.com/in/jacquese-napier/",
-    "github": "https://github.com/bigjacqq",
-    "location": "San Antonio, TX (CT)"
-  },
-  {
-    "name": "Arias Miguel",
-    "title": "Co-Lead",
-    "department": "Engineering",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "ariasmiguel727@gmail.com",
-    "chat_user_id": "00cc93be-2610-404a-9a1b-7d50fb413407",
-    "image": "img/3.png",
-    "bio": "Miguel is a Co-Lead who assists with team communication, project planning, and completing technical tasks.",
-    "skills": [
-      "Leadership",
-      "HTML",
-      "CSS",
-      "Web Development",
-      "JavaScript"
-    ],
-    "projects": [
-      "Employee Directory App",
-      "TBD"
-    ],
-    "linkedin": "https://www.linkedin.com/in/miguel-arias-/",
-    "github": "https://github.com/migWRLD",
-    "location": "Denver, CO (MT)"
-  },
-  {
-    "name": "Lubowa Najeeb",
-    "title": "Engineer",
-    "department": "Engineering",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "bawalinajib2002@gmail.com",
-    "chat_user_id": "6c5c1df1-7a3b-49ba-96ee-7ccd784f592e",
-    "image": "img/5.png",
-    "bio": "Najeeb is an Engineer who contributes to building, testing, and improving technical features for the project.",
-    "skills": [
-      "HTML",
-      "CSS",
       "JavaScript",
-      "Web Development"
+      "HTML",
+      "CSS"
     ],
-    "linkedin": "https://www.linkedin.com/in/najeeb-lubowa-05858b3b7/",
-    "github": "https://github.com/Nbawali4",
-    "portfolio": "https://nbawali4.github.io/Food-Banks/",
-    "location": "New York, NY (ET)"
+    "location": "Los Angeles, California, United States"
   },
   {
-    "name": "Omoroghomwan Jessy",
-    "title": "Engineer",
-    "department": "Marketing",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "joycejessie45@gmail.com",
-    "chat_user_id": "1e26788e-08cd-4a7c-a1be-7c5a91f9593b",
-    "image": "img/4.png",
-    "bio": "Jessy is an Engineer who helps develop project features and contributes to solving technical problems.",
+    "id": "sample-robin",
+    "name": "Robin Example",
+    "title": "QA Analyst",
+    "department": "Quality Assurance",
+    "email": "robin@example.com",
+    "image": "",
+    "bio": "Fictional sample profile for search and filter testing.",
     "skills": [
-      "Web Development",
-      "HTML",
-      "CSS",
-      "JavaScript"
+      "Playwright",
+      "API Testing"
     ],
-    "projects": [
-      "Employee Directory App",
-      "TBD"
-    ],
-    "linkedin": "http://www.linkedin.com/in/jessy-omoroghomwan-6b552b257",
-    "github": "https://github.com/JessyJoyce",
-    "location": "Phoenix, AZ (MST)"
-  },
-  {
-    "name": "Vera Kassandra",
-    "title": "Engineer",
-    "department": "Design",
-    "division": "TBD",
-    "team": "TBD",
-    "squad": "TBD",
-    "leader": "TBD",
-    "email": "vera826677@gmail.com",
-    "chat_user_id": "7d6e0964-e69d-44bb-9a60-96986f05b8a2",
-    "image": "img/6.png",
-    "bio": "Kassandra is an Engineer who contributes to the development, testing, and improvement of the project.",
-    "skills": [
-      "Web Development",
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
-    "projects": [
-      "Employee Directory App",
-      "TBD"
-    ],
-    "linkedin": "https://www.linkedin.com/in/kassandra-vera-0999351a2/",
-    "github": "https://github.com/Kass82",
-    "portfolio": "https://kass82.github.io/",
-    "location": "Los Angeles, CA (PT)"
+    "location": "Chicago, Illinois, United States"
   }
 ]

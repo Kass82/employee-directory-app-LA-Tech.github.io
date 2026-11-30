@@ -1,4 +1,4 @@
--- Miguel Arias chat + Kassandra Vera scheduling, moved to the owner's project.
+-- existing components chat + existing components scheduling, moved to the owner's project.
 create schema if not exists directory_private;
 revoke all on schema directory_private from public;
 grant usage on schema directory_private to authenticated;
@@ -76,7 +76,7 @@ grant select,delete on public.directory_meetings to authenticated;
 grant insert(organizer_id,guest_id,start_at,end_at) on public.directory_meetings to authenticated;
 grant all on public.directory_meetings to service_role;
 
--- Only the existing owner is enrolled automatically. No former intern is enrolled.
+-- Only the existing owner is enrolled automatically. No directory profile is enrolled automatically.
 insert into public.directory_chat_members(user_id,employee_id)
 select o.user_id,e.id from public.directory_site_owners o cross join public.employees e
 where lower(e.email)='aomid6362@gmail.com';

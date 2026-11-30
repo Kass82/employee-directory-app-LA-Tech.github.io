@@ -1,4 +1,4 @@
-/* Miguel Arias's in-app notifications (PR #104/#112), using invite-only RLS. */
+/* The existing in-app notifications (PR #104/#112), using invite-only RLS. */
 (function(){
  'use strict';
  const root=document.getElementById('message-notification-root'),badge=document.getElementById('chat-unread-count'),store=window.ChatStore;

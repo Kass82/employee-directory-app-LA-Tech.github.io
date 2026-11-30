@@ -11,7 +11,7 @@ async function directory(url='https://example.com/directory.html#directory'){
  const w=dom.window;w.matchMedia=()=>({matches:true,addEventListener(){}});w.scrollTo=()=>{};
  w.EmployeeStore={list:async()=>[person]};w.eval(read('directory.js'));await tick();return w;
 }
-test('Jessie header search works with existing filters and Clear all resets both search fields',async()=>{
+test('Header search works with existing filters and Clear all resets both search fields',async()=>{
  const w=await directory();try{
  const d=w.document,h=d.querySelector('#header-search-input');h.value='Nobody';h.dispatchEvent(new w.Event('input'));
  assert.equal(d.querySelectorAll('.employee-card').length,0);

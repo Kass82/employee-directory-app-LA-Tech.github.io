@@ -10,7 +10,7 @@ const defaultGuilds = [
     name: 'Women in Tech',
     description: 
     'Build connections, share experiences, and support women across technology.',
-    lead: 'Vera Kassandra',
+    lead: 'Not assigned',
     members: 24
   },
   {
@@ -18,7 +18,7 @@ const defaultGuilds = [
     icon: '🏛️',
     name: 'Architecture Review Board',
     description: 'Discuss system design, technical standards, and architectural decisions.',
-    lead: 'Lubowa Najeeb',
+    lead: 'Not assigned',
     members: 18
   },
   {
@@ -27,7 +27,7 @@ const defaultGuilds = [
     name: 'Global Design Guild',
     description:
       'Share design practices and create more consistent, accessible experiences.',
-    lead: 'Napier Jacquese ',
+    lead: 'Not assigned',
     members: 16
   }
 ];

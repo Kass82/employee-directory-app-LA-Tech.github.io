@@ -1251,7 +1251,7 @@ function openProfile(employee) {
     identity.append(name, title, makeDepartmentBadge(employee));
     header.append(makeAvatar(employee, 'profile-avatar'), identity);
 
-    // Jacquese's expanded 2-by-2 layout belongs in the profile, not on each compact card.
+    // The existing expanded 2-by-2 layout belongs in the profile, not on each compact card.
     const grid = document.createElement('div');
     grid.className = 'full-profile-grid';
     function section(label, key) {

@@ -10,7 +10,7 @@ const sample = [
   { id: '2', name: 'Grace Hopper', title: 'Lead', department: 'Engineering', email: 'g@example.com', image: '' },
   { id: '3', name: 'Linus T', title: 'Engineer', department: 'engineering', email: 'l@example.com', image: '' },
   { id: '4', name: 'Don Draper', title: 'Marketer', department: 'Marketing', email: 'd@example.com', image: '' },
-  { id: '5', name: 'No Dept', title: 'Intern', department: '', email: 'n@example.com', image: '' }
+  { id: '5', name: 'No Dept', title: 'Associate', department: '', email: 'n@example.com', image: '' }
 ];
 
 async function setup(list = sample) {
@@ -251,7 +251,7 @@ test('Groups lives at the end of Departments and old group links open that page'
   } finally { w.close(); }
 });
 
-test('Vera department codes and focus tags appear in the active directory cards', async () => {
+test('Department codes and focus tags appear in the active directory cards', async () => {
   const w = await setup();
   try {
     const d = w.document, engineering = d.querySelector('[data-department="engineering"]');

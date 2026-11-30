@@ -99,7 +99,7 @@ body.darkMode .employee-card{background:var(--panel);color:var(--ink)}body.darkM
 .department-directory-link:hover{text-decoration:underline}
 .department-directory-link:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
-/* Jacquese's expanded four-section layout is shown only after opening Profile. */
+/* The existing expanded four-section layout is shown only after opening Profile. */
 .profile-modal-content.full-profile{width:min(960px,100%);padding:32px;max-height:90vh;max-height:90svh;overscroll-behavior:contain}
 .full-profile .profile-header{gap:24px;margin-bottom:8px;padding:30px 36px 26px 20px;border-bottom:1px solid var(--line)}
 .full-profile .profile-header .profile-avatar{width:112px;height:112px;flex:0 0 112px;font-size:32px}
@@ -131,7 +131,7 @@ body.darkMode .employee-card{background:var(--panel);color:var(--ink)}body.darkM
 .full-profile .modal-close{width:44px;height:44px;z-index:1}
 @media(max-width:640px){.profile-modal-content.full-profile{padding:22px 18px}.full-profile .profile-header{gap:14px;padding:0 32px 20px 0;align-items:flex-start}.full-profile .profile-header .profile-avatar{width:70px;height:70px;flex-basis:70px;font-size:24px}.full-profile .profile-header h2{font-size:24px}.full-profile .profile-header p{font-size:15px}.full-profile-grid{grid-template-columns:1fr}.full-profile-section,.full-profile-section:nth-child(even),.full-profile-section:nth-child(n+3){min-height:0;padding:22px 0;border-left:0;border-top:1px solid var(--line)}.full-profile-section:first-child{border-top:0}}
 
-/* Jessie's groups share the Departments page and its compact card system. */
+/* The existing groups share the Departments page and its compact card system. */
 .guilds-section{margin-top:32px;padding-top:28px;border-top:1px solid var(--line);min-width:0;scroll-margin-top:24px}
 .guilds-heading{gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .guilds-heading h2{font-size:20px;line-height:1.35}
@@ -164,12 +164,12 @@ body.darkMode .employee-card{background:var(--panel);color:var(--ink)}body.darkM
 @media(max-width:760px){.guild-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guild-card{padding:12px}.guilds-heading{align-items:flex-start}}
 @media(max-width:380px){.guild-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* Vera's department codes and focus tags. */
+/* The existing department codes and focus tags. */
 .department-code{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 .department-tags{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;margin-top:6px}
 .department-tag{font-size:10px;line-height:1.5;padding:3px 6px;border-radius:5px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere;max-width:100%}
 
-/* Miguel: messaging layout (PR #104). */
+/* Integration: messaging layout (PR #104). */
 .messaging-page {
     width: min(760px, calc(100% - 32px));
     min-height: 80vh;
@@ -311,7 +311,7 @@ body.darkMode .employee-card{background:var(--panel);color:var(--ink)}body.darkM
     }
 }
 
-/* Jessie: profile actions and quick invite (PR #105). */
+/* Integration: profile actions and quick invite (PR #105). */
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
