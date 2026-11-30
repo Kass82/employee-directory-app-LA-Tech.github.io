@@ -90,7 +90,7 @@
 @media(prefers-reduced-motion:reduce){.spotlight-placeholder{animation:none!important;background:none;-webkit-text-fill-color:currentColor;color:var(--spotlight-ink)}.tagline-morph-visual{filter:none}}
 .people-hero[data-motion-paused="true"] .spotlight-placeholder{animation-play-state:paused}
 
-.people-hero .people-hero-note{font-family:"Times New Roman",Times,serif;font-size:14px}
+.people-hero .people-hero-note{font-family:Inter,Arial,sans-serif;font-size:14px}
 .people-hero[data-motion-paused="true"] .voice-waveform rect{animation-play-state:paused}
 @media(max-width:420px){.spotlight-placeholder{font-size:16px}.spotlight-input-row{gap:8px;padding-left:14px}.spotlight-search-icon{width:24px;height:24px}}
 
