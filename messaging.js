@@ -3,12 +3,15 @@
 (function(){
  'use strict';
  const store=window.ChatStore,byId=id=>document.getElementById(id);
- const chatTools=byId('chat-tools');
  const conversation=byId('conversation'),messageForm=byId('message-form'),messageComposer=byId('message-composer'),messageStatus=byId('message-status'),recipientName=byId('recipient-name');
  const select=byId('chat-recipient'),sendButton=messageForm.querySelector('button[type="submit"]'),meetingButton=byId('schedule-button'),dateInput=byId('meeting-date'),timeInput=byId('meeting-time');
  let currentUser=null,recipientId='',people=[],chatReady=false,version=0,stops=[],owner=false,authVersion=0;
  const seen=new Set();
- function controls(ready){chatReady=ready;chatTools.hidden=!ready;sendButton.disabled=!ready;messageComposer.disabled=!ready;meetingButton.disabled=!ready;document.querySelectorAll('[data-prompt]').forEach(b=>b.disabled=!ready);}
+ function controls(ready){
+  chatReady=ready;
+  conversation.hidden=!ready;
+  for(const control of [sendButton,messageComposer,meetingButton,dateInput,timeInput,...document.querySelectorAll('[data-prompt]')])control.disabled=!ready;
+ }
  function clearInvite(){byId('chat-invite-link').value='';byId('invite-link-panel').hidden=true;}
  function cleanup(){version++;stops.forEach(stop=>stop());stops=[];controls(false);conversation.replaceChildren();messageComposer.value='';dateInput.value='';timeInput.value='';byId('meeting-list').replaceChildren();seen.clear();clearInvite();}
  function displayMessage(message){

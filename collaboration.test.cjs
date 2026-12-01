@@ -16,24 +16,30 @@ async function setup({sendFails=false,meetingFails=false,ownerAccess=false,query
  w.eval(read('messaging.js'));await tick();await tick();
  return {w,sent,scheduled,callbacks,get unsubscribed(){return unsubscribed},authChange:()=>callback()};
 }
-test('unavailable profile links name the teammate and keep tools hidden until selection',async()=>{
+test('unavailable links name the teammate and leave messaging and scheduling visible but disabled',async()=>{
  const {w}=await setup({query:'?employee=uninvited',ownerAccess:true,employees:[{id:'uninvited',name:'Unavailable Teammate'}]});
  try{
   const byId=id=>w.document.getElementById(id);
   const select=byId('chat-recipient'),tools=byId('chat-tools'),status=byId('message-status');
   assert.equal(select.value,'');
-  assert.equal(tools.hidden,true);
+  assert.equal(tools.hidden,false);
+  assert.equal(byId('message-composer').disabled,true);
+  assert.equal(byId('schedule-button').disabled,true);
   assert.match(status.textContent,/Unavailable Teammate is unavailable for chat/);
   assert.match(status.textContent,/Chat invitations/);
   select.value=peer;
   select.dispatchEvent(new w.Event('change'));
   await tick();
   assert.equal(tools.hidden,false);
+  assert.equal(byId('message-composer').disabled,false);
+  assert.equal(byId('schedule-button').disabled,false);
   assert.equal(byId('recipient-name').textContent,'Peer');
   assert.equal(status.textContent,'Conversation ready.');
   select.value='';
   select.dispatchEvent(new w.Event('change'));
-  assert.equal(tools.hidden,true);
+  assert.equal(tools.hidden,false);
+  assert.equal(byId('message-composer').disabled,true);
+  assert.equal(byId('schedule-button').disabled,true);
  }finally{w.close();}
 });
 test('restored chat renders safe saved text, quick prompts, sends once and deduplicates realtime echoes',async()=>{
