@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Add and manage teammates in The People directory.">
-  <title>Add Teammate | The People</title>
-  <link rel="icon" type="image/png" href="the-people-logo.png">
+  <meta name="description" content="Add and manage teammates in the Pictionary directory.">
+  <title>Add Teammate | Pictionary</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo/pictionary-icon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="admin.css?v=landing-1">
   <link rel="stylesheet" href="theme-changer.css?v=theme-11">
 <link rel="stylesheet" href="location-picker.css?v=world-location-17">
-</head>
+<link rel="stylesheet" href="brand.css?v=purple-logo-1"></head>
 <body class="admin-page">
   <a class="skip-link" href="#page-content">Skip to main content</a>
 
   <header class="admin-header">
-    <a class="admin-brand" href="directory.html#directory" aria-label="The People directory"><img src="the-people-logo.png" alt="The People" width="1960" height="816"></a>
+    <a class="admin-brand" href="directory.html#directory" aria-label="Pictionary directory"><img src="img/logo/pictionary-wordmark.svg" alt="Pictionary" width="1620" height="360"></a>
     <nav aria-label="Main navigation"><a href="directory.html#directory">Directory</a><a href="directory.html#Departments">Departments</a><a href="directory.html#About">About</a><a href="directory.html#Contact">Contact</a></nav>
     <button id="admin-theme" class="theme-changer" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"><svg class="changer-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="changer-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" fill="currentColor"/></svg></button>
   </header>
   <main id="page-content" class="admin-shell">
     <div id="teammate-workspace" tabindex="-1">
     <div class="breadcrumb"><a href="directory.html#directory">Directory</a><span aria-hidden="true">/</span><span>Add Teammate</span></div>
-    <div class="admin-intro"><div><p class="admin-eyebrow">THE PEOPLE · TEAM MANAGEMENT</p><h2>Add New Teammate</h2><p>Introduce someone new to the team. Build their profile and preview it as you go.</p></div><a class="back-link" href="directory.html#directory">← Back to directory</a></div>
+    <div class="admin-intro"><div><p class="admin-eyebrow">PICTIONARY · TEAM MANAGEMENT</p><h2>Add New Teammate</h2><p>Introduce someone new to the team. Build their profile and preview it as you go.</p></div><a class="back-link" href="directory.html#directory">← Back to directory</a></div>
     <p id="admin-status" class="admin-status" role="status" aria-live="polite">Connecting…</p>
     <section id="login-panel" class="admin-panel login-panel" hidden aria-labelledby="login-title">
       <div class="section-icon" aria-hidden="true">↗</div><h2 id="login-title">Owner login</h2><p>Only the site owner can sign in to add or manage teammates.</p>
@@ -66,7 +66,7 @@
       <section class="admin-panel roster-panel" aria-labelledby="roster-heading"><div class="list-heading"><div><p class="admin-eyebrow">KEEP YOUR TEAM CURRENT</p><h2 id="roster-heading">Manage teammates <span id="admin-count"></span></h2></div><button id="reload-employees" type="button">Refresh list</button></div><label for="admin-search">Find a teammate</label><input id="admin-search" type="search" placeholder="Name, role, or department"><ul id="admin-employees" class="admin-employees" aria-label="Employees"></ul></section>
     </section>
     </div>
-    <footer>The People © 2026</footer>
+    <footer>Pictionary © 2026</footer>
   </main>
   <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description"><h2 id="delete-title">Remove employee?</h2><p id="delete-description"></p><div class="admin-actions"><button id="cancel-delete" type="button" autofocus>Cancel</button><button id="confirm-delete" class="admin-danger" type="button">Remove employee</button></div></dialog>
 

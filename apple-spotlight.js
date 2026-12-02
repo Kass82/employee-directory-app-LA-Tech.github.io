@@ -206,7 +206,7 @@
         schedulePrompt();
         if (!query) { status.textContent = ''; return; }
         if (loadState === 'idle') { loadPeople(); return; }
-        if (loadState === 'loading') { feedback('Searching the People Directory…'); return; }
+        if (loadState === 'loading') { feedback('Searching Pictionary…'); return; }
         if (loadState === 'error') {
             feedback('Could not load the directory. Please try again.');
             const retry = document.createElement('button');
