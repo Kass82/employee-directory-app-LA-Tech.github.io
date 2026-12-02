@@ -217,3 +217,24 @@ Messaging provides quick prompts, conversation views, profile entry points, live
 ## Search home and Directory pages
 
 The root `index.html` is only the full-screen particle search hero. **Browse directory** and search results open `directory.html`, which contains the Directory, Departments, About, Contact, and Messages navigation. The Directory header search and main search/filter controls are restored, and Departments has its original header search. The logo returns to the search home. Previously shared `index.html?employee=…#directory` and tab links redirect to their matching Directory page.
+
+
+## Free-only development policy
+
+Current and future feature work must use free tools and free service tiers. Do not enable paid services, metered billing, paid trials, or Supabase development branches. Subscription billing for Pictionary is deferred until Omid explicitly requests a commercial launch. Free quotas still apply; this is not a claim of unlimited hosting, email, storage, or database capacity. See `AGENTS.md`.
+
+## Private company workspaces (pilot)
+
+Open **Company workspace** from the search home, public Directory footer, or admin footer. The new `workspace.html` uses the same Supabase project and sign-in session. Private company records are stored in separate `workspaces`, `workspace_members`, and `workspace_people` tables. No existing public employee records are copied or made private automatically.
+
+- **Create:** sign in with the existing site-owner account, enter a company name, and create an empty private workspace. Only the site owner creates pilot workspaces (up to ten); public registration and billing are not enabled.
+- **Manage:** workspace owners and admins add/edit employee profiles and import/export their own company directory. Initials are used for private profiles; private photo uploads are not part of this release.
+- **Invite:** add/import a profile with the employee's email, then use **Invite / manage access**. Share the resulting link privately; the app sends no email. Only owners invite admins. New accounts get a single-use invitation and choose their own password. Existing accounts use their own existing password; invitations never mint a recovery or magic link for an existing account. Lost/unaccepted new-account invitations require site-owner assistance; automatic resend and password-reset email are not enabled.
+- **Self-edit:** invited employees update only their own location, bio, and skills. Company admins control name, title, department, and contact email. Revoke a profile's membership before changing its linked email.
+- **Isolation:** database policies limit reads to active company members. Browser roles cannot directly write profile or membership tables. Narrow RPCs enforce company roles, profile ownership, optimistic concurrency, and transactional imports. Revocation takes effect on the next database request; reload an already-open page to clear cached screen content.
+- **CSV:** download a template, fill required `name,title,department,email` columns and optional `location,bio,skills`, then preview and confirm. Separate skills with `;`. Imports add 1–250 profiles, accept up to 1 MB per file, reject duplicate emails, and never overwrite existing profiles. Invalid or conflicting rows roll back the full import. Account invitations remain a separate action. Exports neutralize spreadsheet formulas; values beginning with formula characters receive a leading apostrophe.
+- **Scope:** private workspaces have their own directory and access roles. The existing public Directory's chat/meetings remain separate; workspace invitations do not enroll people in public chat or grant public-directory admin access.
+
+The source migration is `supabase/migrations/20261202191906_private_company_workspaces.sql`. The invitation server is `supabase/functions/invite-workspace-member/index.ts`. Deploy the migration and server before publishing the new frontend; do not reapply a migration already recorded on the live project.
+
+Validation: `npm run check`, `npm test`, and `npm run test:workspace-db`. The database check uses open-source PGlite with fictional users and companies in memory, exercising anonymous denial, company isolation, self-edit restrictions, direct-write denial, stale updates, atomic imports, invitation roles, and revocation. It never inserts fixtures into the live database.
