@@ -1,5 +1,5 @@
 /* Plain-JS motion adaptations of the referenced TextPrism and TypingLoopText.
-   Retains The People's copy and typography. No Framer/React runtime is loaded. */
+   Retains Pictionary's copy and typography. No Framer/React runtime is loaded. */
 (function () {
     'use strict';
     const hero = document.querySelector('.people-hero');

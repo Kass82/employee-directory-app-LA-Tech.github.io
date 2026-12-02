@@ -38,7 +38,7 @@ Directory, Departments, About, and Contact are separate hash-selected views in `
 
 ### Appearance and interactions
 
-- The People branding and a Los Angeles photo banner.
+- Pictionary branding and a Los Angeles photo banner.
 - Compact liquid-style navigation with an integrated sun/moon theme control.
 - Saved light/dark preference, rainbow-outline Add Teammate link, rolling statistics and search terms, and card hover effects.
 - Responsive styles, keyboard focus states, and reduced-motion handling in supported interactions.
@@ -118,7 +118,7 @@ The public directory needs access to the configured Supabase project. Local chan
 | `liquid-navigation.js`, `liquid-navigation.css` | Moving navigation highlight and compact bar styles. |
 | `theme-changer.css` | Sun/moon icon-button styles. |
 | `kinetic-text.js`, `kinetic-nav.css` | Rolling search-term effect and related styles; the CSS also retains earlier MonoNav rules. |
-| `img/`, `the-people-logo.png`, `skyphoto2.png` | Local photos, icons, logo, and banner image. |
+| `img/`, `img/logo/pictionary-wordmark.svg`, `skyphoto2.png` | Local photos, icons, logo, and banner image. |
 | `data/employees.sample.json` | Reference employee data; not the live database. |
 | `employee-directory.sql` | Database setup, constraints, access policies, and storage configuration. |
 | `add-employee-location.sql`, `employee-worldwide-location.sql` | Records of the applied location-related database changes. |
