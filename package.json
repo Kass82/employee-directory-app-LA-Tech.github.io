@@ -3,13 +3,15 @@
   "private": true,
   "description": "Plain HTML, CSS and JavaScript directory with Supabase employee management",
   "scripts": {
-    "check": "node --check directory.js && node --check employee-store.js && node --check admin.js && node --check employee-search.js && node --check apple-spotlight.js",
-    "test": "node --test *.test.cjs"
+    "check": "node --check directory.js && node --check employee-store.js && node --check admin.js && node --check employee-search.js && node --check apple-spotlight.js && node --check workspace.js && node --check workspace-store.js && node --check workspace-csv.js",
+    "test": "node --test *.test.cjs",
+    "test:workspace-db": "node workspace-db-check.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0"
   },
   "devDependencies": {
-    "jsdom": "26.1.0"
+    "jsdom": "26.1.0",
+    "@electric-sql/pglite": "0.6.1"
   }
 }
