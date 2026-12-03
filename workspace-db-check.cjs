@@ -121,8 +121,11 @@ async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permis
     await db.exec(`reset role;
       create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
       create function storage.allow_only_operation(expected text) returns boolean language sql stable as
-      $$ select coalesce(current_setting('storage.operation',true)=expected,false) $$;`);
+      $$ select coalesce(current_setting('storage.operation',true)=expected,false) $$;
+      create function storage.allow_any_operation(expected text[]) returns boolean language sql stable as
+      $$ select coalesce(current_setting('storage.operation',true)=any(expected),false) $$;`);
     await db.exec(fs.readFileSync('supabase/migrations/20261203020000_workspace_photo_gateway.sql', 'utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261203020100_workspace_photo_delete_many.sql', 'utf8'));
     const sessionId='80000000-0000-4000-8000-000000000008';
     await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[sessionId,ids.employee]);
     await db.query('update public.workspace_members set active=true where workspace_id=$1 and user_id=$2',[a,ids.employee]);
@@ -134,7 +137,7 @@ async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permis
     await as(ids.employee);
     assert.equal((await db.query('select * from storage.objects')).rows.length,0);
     await denied(()=>db.query('select public.workspace_photo_access($1,$2,$3)',[ids.employee,sessionId,photoPath]));
-    await db.query("select set_config('storage.operation','object.delete',false)");
+    await db.query("select set_config('storage.operation','object.delete_many',false)");
     assert.equal((await db.query('delete from storage.objects where name=$1 returning id',[photoPath])).rows.length,0);
     await as(null,'service_role');
     await db.query('update public.workspace_members set active=false where workspace_id=$1 and user_id=$2',[a,ids.employee]);
