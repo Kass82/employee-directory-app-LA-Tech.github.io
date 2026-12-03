@@ -9,16 +9,24 @@ const profile = (email, name = 'Demo Person') => ({ name, title: 'Engineer', dep
 async function as(user, role = 'authenticated') { await db.exec(`reset role; set role ${role}; select set_config('request.jwt.claim.sub','${user || ''}',false);`); }
 const scalar = async (sql, params = []) => Object.values((await db.query(sql, params)).rows[0])[0];
 const save = (ws, p, id = null, expected = null) => scalar('select row_to_json(public.workspace_save_person($1,$2,$3,$4))', [ws, id, expected, JSON.stringify(p)]);
-async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permission|access|only|unavailable/i); }
+async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permission|access|only|unavailable|row-level security/i); }
 (async () => {
     await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
       create schema auth; create table auth.users(id uuid primary key,email text,banned_until timestamptz);
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       grant usage on schema auth to authenticated,anon,service_role;
-      create table public.directory_site_owners(user_id uuid primary key references auth.users(id));`);
+      create table public.directory_site_owners(user_id uuid primary key references auth.users(id));
+      create schema storage;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects(id uuid primary key default gen_random_uuid(),name text not null,bucket_id text references storage.buckets(id),unique(bucket_id,name));
+      alter table storage.objects enable row level security;
+      grant usage on schema storage to authenticated,anon,service_role;
+      grant select,insert,delete on storage.objects to authenticated;
+      grant all on storage.objects,storage.buckets to service_role;`);
     for (const [key, id] of Object.entries(ids)) await db.query('insert into auth.users(id,email) values($1,$2)', [id, key + '@example.com']);
     await db.query('insert into public.directory_site_owners values($1),($2)', [ids.owner, ids.other]);
     await db.exec(fs.readFileSync('supabase/migrations/20261202191906_private_company_workspaces.sql', 'utf8'));
+    await db.exec(fs.readFileSync('supabase/migrations/20261203003301_workspace_invitations_and_photos.sql', 'utf8'));
     await as(ids.owner); const a = await scalar("select public.workspace_create('Company A')");
     const pa = await save(a, profile('employee@example.com'));
     const ad = await save(a, profile('admin@example.com', 'Demo Admin'));
@@ -56,6 +64,46 @@ async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permis
     await as(null, 'service_role');
     await denied(() => db.query('select public.workspace_attach_member($1,$2,$3,$4,$5)', [ids.admin, a, pa.id, ids.employee, 'admin']), /access/);
     await denied(() => db.query('select public.workspace_attach_member($1,$2,$3,$4,$5)', [ids.owner, a, pa.id, ids.other, 'employee']), /match/);
+    // Real PostgreSQL invitation lifecycle and hash-column permissions.
+    const hash1 = '1'.repeat(64), hash2 = '2'.repeat(64), hash3 = '3'.repeat(64);
+    const issue = (hash, role = 'employee', inviter = ids.owner) => db.query('select public.workspace_issue_invite($1,$2,$3,$4,$5)', [inviter,a,pa.id,role,hash]);
+    await issue(hash1,'admin');
+    await denied(() => issue(hash2,'employee',ids.admin), /owner/);
+    await issue(hash2);
+    assert.equal((await db.query('select * from public.workspace_invite_details($1)', [hash1])).rows.length, 0);
+    assert.equal((await db.query('select * from public.workspace_invite_details($1)', [hash2])).rows.length, 1);
+    await denied(() => db.query('select public.workspace_accept_invite($1,$2)', [hash2,ids.other]), /invited email/);
+    assert.equal(await scalar('select public.workspace_accept_invite($1,$2)', [hash2,ids.employee]), a);
+    await denied(() => db.query('select public.workspace_accept_invite($1,$2)', [hash2,ids.employee]), /already used/);
+    await issue(hash3);
+    await as(ids.owner);
+    await denied(() => db.query('select token_hash from public.workspace_invitations'));
+    assert.equal((await db.query('select employee_id,expires_at from public.workspace_invitations')).rows.length, 1);
+    await denied(() => db.query('select public.workspace_issue_invite($1,$2,$3,$4,$5)', [ids.owner,a,pa.id,'employee',hash1]));
+    await db.query('select public.workspace_cancel_invite($1,$2)', [a,pa.id]);
+    await as(null,'service_role');
+    assert.equal((await db.query('select * from public.workspace_invite_details($1)', [hash3])).rows.length, 0);
+    await issue(hash1);
+    await db.query("update public.workspace_invitations set expires_at=now()-interval '1 minute' where workspace_id=$1",[a]);
+    assert.equal((await db.query('select * from public.workspace_invite_details($1)', [hash1])).rows.length, 0);
+    await issue(hash2);
+    // Private bucket policy checks include company isolation and preventing deletion of a current photo.
+    const photoPath = `${a}/${pa.id}/50000000-0000-4000-8000-000000000005.png`;
+    const otherPath = `${b}/${pb.id}/60000000-0000-4000-8000-000000000006.png`;
+    await db.query('insert into storage.objects(name,bucket_id) values($1,$2)',[otherPath,'workspace-photos']);
+    await as(ids.employee);
+    assert.equal((await db.query('select employee_id from public.workspace_invitations')).rows.length,0);
+    await db.query('insert into storage.objects(name,bucket_id) values($1,$2)',[photoPath,'workspace-photos']);
+    const employeeCurrent=await scalar('select row_to_json(p) from public.workspace_people p where id=$1',[pa.id]);
+    const withPhoto=await scalar('select row_to_json(public.workspace_set_photo($1,$2,$3,$4))',[a,pa.id,photoPath,employeeCurrent.updated_at]);
+    assert.equal(withPhoto.photo_path,photoPath);
+    assert.equal((await db.query('select * from storage.objects')).rows.length,1);
+    assert.equal((await db.query('delete from storage.objects where name=$1 returning id',[photoPath])).rows.length,0);
+    await denied(()=>db.query('insert into storage.objects(name,bucket_id) values($1,$2)',[otherPath.replace('60000000','70000000'),'workspace-photos']));
+    await denied(()=>db.query('select public.workspace_set_photo($1,$2,$3,$4)',[b,pb.id,otherPath,pb.updated_at]));
+    await denied(()=>db.query('select public.workspace_set_photo($1,$2,$3,$4)',[a,ad.id,photoPath,ad.updated_at]));
+    await as(ids.other);
+    assert.equal((await db.query('select * from storage.objects where name=$1',[photoPath])).rows.length,0);
     await as(ids.owner);
     const current = await scalar('select row_to_json(p) from public.workspace_people p where id=$1', [pa.id]);
     await denied(() => save(a, profile('changed@example.com'), pa.id, current.updated_at), /Revoke/);
@@ -63,7 +111,10 @@ async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permis
     await as(ids.employee);
     assert.equal((await db.query('select * from public.workspace_people')).rows.length, 0);
     await denied(() => save(a, { bio: 'Revoked', skills: [] }, pa.id, current.updated_at));
+    assert.equal((await db.query('select * from storage.objects where name=$1',[photoPath])).rows.length,0);
+    await as(null,'service_role');
+    assert.equal((await db.query('select * from public.workspace_invite_details($1)',[hash2])).rows.length,0);
     await as(ids.other);
     assert.equal((await db.query('select * from public.workspace_people where workspace_id=$1', [a])).rows.length, 0);
-    console.log('PASS: workspace SQL, anonymous denial, company isolation, self-edit restrictions, stale edits, atomic import, invitation roles, linked identity, and revocation.');
+    console.log('PASS: workspace SQL, anonymous denial, company isolation, self-edit restrictions, stale edits, atomic import, invitation roles, linked identity, revocation, invitation replacement/expiry/single-use, private photo isolation, and protected photo deletion.');
 })().finally(() => db.close()).catch(error => { console.error(error); process.exitCode = 1; });
