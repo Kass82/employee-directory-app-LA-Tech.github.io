@@ -4,9 +4,11 @@
     const $ = id => document.getElementById(id);
     const status = message => { $('ws-status').textContent = message; };
     const editor = $('ws-editor'), inviteDialog = $('ws-invite-dialog');
-    let user = null, memberships = [], active = null, people = [], members = [], generation = 0;
+    let user = null, memberships = [], active = null, people = [], members = [], invitations = [], generation = 0;
     let editing = null, inviting = null, preview = [], previewWorkspace = null, invitePending = false, saving = false;
     let setupPassword = false, inviteBusy = false, currentTab = 'people', fileRequest = 0;
+    let joinToken = null, joinInfo = null, photoBusy = false, photoObserver = null;
+    const photoCache = new Map();
     const manager = () => ['owner', 'admin'].includes(active?.role);
     function node(tag, text, className) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (className) e.className = className; return e; }
     function action(label, handler) { const button = node('button', label); button.type = 'button'; button.addEventListener('click', handler); return button; }
@@ -21,11 +23,46 @@
     }
     function clearInvite() { $('ws-invite-link').value = ''; $('ws-invite-result').hidden = true; }
     function clearPrivate() {
-        active = null; people = []; members = []; editing = null; inviting = null;
+        active = null; people = []; members = []; invitations = []; editing = null; inviting = null;
+        photoObserver?.disconnect();
+        for (const value of photoCache.values()) if (value.url) URL.revokeObjectURL(value.url);
+        photoCache.clear(); $('ws-photo-preview').replaceChildren(); $('ws-photo-file').value = '';
         $('ws-app').hidden = true; $('ws-create-panel').hidden = true; $('ws-empty').hidden = true;
         $('ws-people').replaceChildren(); $('ws-members').replaceChildren(); $('ws-my-profile').replaceChildren();
         $('ws-company').replaceChildren(); $('ws-person-form').reset(); clearPreview(); clearInvite();
         if (editor.open) editor.close(); if (inviteDialog.open) inviteDialog.close();
+    }
+    function invitationState(person) {
+        const member = members.find(m => m.employee_id === person.id);
+        const invitation = invitations.find(i => i.employee_id === person.id);
+        if (invitation && !invitation.accepted_at && !invitation.revoked_at) return new Date(invitation.expires_at) <= new Date() ? 'Expired' : 'Invited';
+        if (member?.active) return member.joined_at || member.role === 'owner' ? 'Joined' : 'Invited';
+        if (member && !member.active) return 'Access revoked';
+        if (invitation?.revoked_at) return 'Invitation cancelled';
+        return 'Not invited';
+    }
+    async function photoUrl(path, ticket) {
+        if (!path || !store.downloadPhoto) return null;
+        if (photoCache.has(path)) return photoCache.get(path).promise;
+        const entry = {};
+        entry.promise = store.downloadPhoto(path).then(blob => {
+            if (ticket !== generation) return null;
+            entry.url = URL.createObjectURL(blob); return entry.url;
+        }).catch(() => { photoCache.delete(path); return null; });
+        photoCache.set(path, entry); return entry.promise;
+    }
+    async function loadPhoto(avatar, path, ticket) {
+        const url = await photoUrl(path, ticket); if (!url || ticket !== generation || !avatar.isConnected) return;
+        const img = document.createElement('img'); img.alt = ''; img.src = url;
+        img.addEventListener('load', () => { if (ticket === generation && avatar.isConnected) avatar.replaceChildren(img); }, { once: true });
+    }
+    function avatar(person, large = false) {
+        const element = node('div', person.name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase(), 'ws-avatar' + (large ? ' ws-photo-preview' : ''));
+        if (person.photo_path) {
+            if (photoObserver && !large) { element.dataset.photoPath = person.photo_path; photoObserver.observe(element); }
+            else loadPhoto(element, person.photo_path, generation);
+        }
+        return element;
     }
     function tab(name) {
         if (!active || (!manager() && ['import', 'members'].includes(name))) return;
@@ -34,13 +71,16 @@
         document.querySelectorAll('[data-tab]').forEach(b => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     }
     function renderPeople() {
+        photoObserver?.disconnect();
+        photoObserver = window.IntersectionObserver ? new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) { photoObserver.unobserve(entry.target); loadPhoto(entry.target, entry.target.dataset.photoPath, generation); } }, { rootMargin: '100px' }) : null;
         const query = $('ws-search').value.trim().toLowerCase(), department = $('ws-department').value;
         const matches = people.filter(p => (!department || p.department === department) && query.split(/\s+/).filter(Boolean).every(word => [p.name, p.title, p.department, p.email, p.location, p.bio, ...(p.skills || [])].join(' ').toLowerCase().includes(word)));
         $('ws-count').textContent = `${people.length} ${people.length === 1 ? 'PERSON' : 'PEOPLE'} · MEMBERS ONLY`;
         $('ws-result-count').textContent = `Showing ${matches.length} of ${people.length} people`;
         const cards = matches.map(person => {
             const card = node('article', null, 'ws-card');
-            card.append(node('div', person.name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase(), 'ws-avatar'), node('h3', person.name), node('p', `${person.title} · ${person.department}`));
+            card.append(avatar(person), node('h3', person.name), node('p', `${person.title} · ${person.department}`));
+            if (manager()) card.append(node('span', invitationState(person), 'ws-invite-state'));
             if (person.location) card.append(node('p', person.location));
             if (person.bio) card.append(node('p', person.bio));
             const tags = node('div', null, 'ws-tags'); (person.skills || []).forEach(skill => tags.append(node('span', skill))); card.append(tags);
@@ -55,24 +95,37 @@
         if (!cards.length) $('ws-people').append(node('p', people.length ? 'No matches. Try another search or department.' : 'Your directory is ready. Add a teammate or import your employee CSV to get started.', 'ws-blank'));
     }
     function renderMembers() {
-        $('ws-members').replaceChildren(...members.map(member => {
-            const person = people.find(p => p.id === member.employee_id);
+        const owners = members.filter(m => m.role === 'owner' && !m.employee_id).map(m => { const row = node('div', null, 'ws-member'); row.append(node('strong', 'Workspace owner'), node('p', 'Owner · Joined')); return row; });
+        const rows = people.map(person => {
+            const member = members.find(m => m.employee_id === person.id);
+            const invitation = invitations.find(i => i.employee_id === person.id);
             const row = node('div', null, 'ws-member'), info = node('div');
-            info.append(node('strong', person?.name || (member.role === 'owner' ? 'Workspace owner' : 'Team member')), node('p', `${member.role} · ${member.active ? 'Active' : 'Access revoked'}`));
+            info.append(node('strong', person.name), node('p', `${member?.role || invitation?.role || 'Employee'} · ${invitationState(person)}`));
             row.append(info);
-            if (member.active && member.user_id !== user.id && member.role !== 'owner' && (active.role === 'owner' || member.role === 'employee')) {
-                row.append(action('Revoke access', async event => {
+            const actions = node('div', null, 'ws-actions');
+            if (member?.role !== 'owner' && (active.role === 'owner' || (member?.role !== 'admin' && invitation?.role !== 'admin'))) {
+                actions.append(action(invitation && !invitation.accepted_at ? 'Replace invitation' : member?.active ? 'Manage invitation' : 'Invite', () => invite(person)));
+                if (invitation && !invitation.accepted_at && !invitation.revoked_at) actions.append(action('Cancel invitation', async event => {
+                    const button = event.currentTarget; button.disabled = true;
+                    try { await store.cancelInvite(active.workspace_id, person.id); await refresh(); status('Invitation cancelled. Its link no longer works.'); }
+                    catch (error) { status(message(error)); button.disabled = false; }
+                }));
+            }
+            if (member?.active && member.user_id !== user.id && member.role !== 'owner' && (active.role === 'owner' || member.role === 'employee')) {
+                actions.append(action('Revoke access', async event => {
                     const button = event.currentTarget; button.disabled = true;
                     try { await store.revoke(active.workspace_id, member); await refresh(); status('Workspace access revoked.'); }
                     catch (error) { status(message(error)); button.disabled = false; }
                 }));
             }
+            row.append(actions);
             return row;
-        }));
+        });
+        $('ws-members').replaceChildren(...owners, ...rows);
     }
     async function refresh(preferred) {
         const ticket = ++generation, previous = preferred || active?.workspace_id || new URLSearchParams(location.search).get('workspace');
-        clearPrivate(); $('ws-login').hidden = true; $('ws-password-setup').hidden = true;
+        clearPrivate(); $('ws-login').hidden = true; $('ws-password-setup').hidden = true; $('ws-join-panel').hidden = true;
         try {
             user = await store.current(); if (ticket !== generation) return;
             $('ws-sign-out').hidden = !user;
@@ -86,9 +139,10 @@
             if (!memberships.length) { $('ws-empty').hidden = siteOwner; status(siteOwner ? 'Create your first private company workspace.' : 'No company workspace is linked to this account.'); return; }
             active = memberships.find(m => m.workspace_id === previous) || memberships[0];
             const selected = active.workspace_id;
-            const [profiles, access] = await Promise.all([store.people(selected), store.members(selected)]);
+            await store.markJoined?.(selected);
+            const [profiles, access, pending] = await Promise.all([store.people(selected), store.members(selected), manager() && store.invitations ? store.invitations(selected) : []]);
             if (ticket !== generation) return;
-            people = profiles; members = access;
+            people = profiles; members = access; invitations = pending;
             $('ws-company').replaceChildren(...memberships.map(m => { const option = node('option', m.workspace.name); option.value = m.workspace_id; return option; }));
             $('ws-company').value = selected; $('ws-role').textContent = `Signed in as ${active.role}`;
             document.querySelectorAll('[data-manager]').forEach(e => { e.hidden = !manager(); });
@@ -110,6 +164,11 @@
         editing = person;
         $('ws-editor-title').textContent = person ? `Edit ${person.name}` : 'Add teammate';
         $('ws-editor-error').textContent = ''; $('ws-person-form').reset();
+        $('ws-photo-section').hidden = !person; $('ws-photo-new').hidden = Boolean(person);
+        $('ws-photo-status').textContent = ''; $('ws-photo-file').value = '';
+        $('ws-photo-preview').replaceChildren();
+        if (person) $('ws-photo-preview').replaceChildren(avatar(person, true));
+        $('ws-remove-photo').disabled = !person?.photo_path;
         for (const field of csv.fields) {
             const input = $('ws-person-' + field);
             input.value = field === 'skills' ? (person?.skills || []).join('; ') : person?.[field] || '';
@@ -123,9 +182,11 @@
         inviting = person; clearInvite(); $('ws-invite-error').textContent = '';
         $('ws-invite-person').textContent = `${person.name} · ${person.email}`;
         const membership = members.find(m => m.employee_id === person.id);
-        $('ws-invite-role').value = membership?.role === 'admin' ? 'admin' : 'employee';
+        const prior = invitations.find(i => i.employee_id === person.id);
+        $('ws-invite-current-status').textContent = `Current status: ${invitationState(person)}. ${prior && !prior.accepted_at ? 'Creating a replacement invalidates the previous link.' : ''}`;
+        $('ws-invite-role').value = (membership?.role || prior?.role) === 'admin' ? 'admin' : 'employee';
         $('ws-invite-role').querySelector('option[value="admin"]').disabled = active.role !== 'owner';
-        $('ws-invite-form').querySelector('button[type="submit"]').disabled = membership?.role === 'owner' || (active.role !== 'owner' && membership?.role === 'admin');
+        $('ws-invite-form').querySelector('button[type="submit"]').disabled = membership?.role === 'owner' || (active.role !== 'owner' && (membership?.role === 'admin' || prior?.role === 'admin'));
         inviteDialog.showModal();
     }
     function download(name, text) {
@@ -137,14 +198,14 @@
     $('ws-company').addEventListener('change', () => refresh($('ws-company').value));
     $('ws-search').addEventListener('input', renderPeople); $('ws-department').addEventListener('change', renderPeople);
     $('ws-add-person').addEventListener('click', () => edit(null));
-    $('ws-close-editor').addEventListener('click', () => { if (!saving) editor.close(); });
-    editor.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+    $('ws-close-editor').addEventListener('click', () => { if (!saving && !photoBusy) editor.close(); });
+    editor.addEventListener('cancel', event => { if (saving || photoBusy) event.preventDefault(); });
     $('ws-close-invite').addEventListener('click', () => { if (!invitePending) { inviteDialog.close(); clearInvite(); } });
     inviteDialog.addEventListener('cancel', event => { if (invitePending) event.preventDefault(); else clearInvite(); });
     $('ws-copy-invite').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ws-invite-link').value); $('ws-invite-note').textContent = 'Copied. Share this link privately with the invited person.'; } catch { $('ws-invite-link').select(); $('ws-invite-note').textContent = 'Select and copy the link manually.'; } });
     $('ws-sign-out').addEventListener('click', async event => {
         event.currentTarget.disabled = true; ++generation; clearPrivate();
-        try { await store.signOut(); setupPassword = false; await refresh(); }
+        try { await store.signOut(); setupPassword = false; if (joinToken) await showJoin(); else await refresh(); }
         catch (error) { status(message(error)); }
         finally { $('ws-sign-out').disabled = false; }
     });
@@ -160,7 +221,7 @@
         catch (error) { status(message(error)); } finally { button.disabled = false; }
     });
     $('ws-person-form').addEventListener('submit', async event => {
-        event.preventDefault(); if (saving || !active) return;
+        event.preventDefault(); if (saving || photoBusy || !active) return;
         const workspaceId = active.workspace_id, ticket = generation, record = {};
         csv.fields.forEach(f => { record[f] = f === 'skills' ? $('ws-person-skills').value.split(';').map(s => s.trim()).filter(Boolean) : $('ws-person-' + f).value.trim(); });
         record.email = record.email.toLowerCase();
@@ -179,8 +240,8 @@
             const result = await store.invite(workspaceId, inviting.id, $('ws-invite-role').value);
             if (ticket !== generation) return;
             $('ws-invite-link').value = result.inviteLink; $('ws-invite-result').hidden = false;
-            $('ws-invite-note').textContent = result.existing ? 'This person already has an account. Share this workspace link and ask them to sign in with their existing password.' : 'Single-use sign-in link. Share privately with this person only. They will choose their own password.';
-            members = await store.members(workspaceId); if (ticket === generation) renderMembers();
+            $('ws-invite-note').textContent = `Share privately with this person. This link works once and expires ${new Date(result.expiresAt).toLocaleDateString()}. Any previous invitation link has been replaced. Existing accounts keep their own password.`;
+            invitations = await store.invitations(workspaceId); if (ticket === generation) { renderMembers(); renderPeople(); }
         } catch (error) { if (ticket === generation) $('ws-invite-error').textContent = message(error); }
         finally { invitePending = false; button.disabled = false; }
     });
@@ -214,13 +275,84 @@
         try { await store.setPassword($('ws-new-password').value); event.target.reset(); setupPassword = false; await refresh(); }
         catch (error) { status(message(error)); } finally { button.disabled = false; }
     });
+    async function changePhoto(remove) {
+        if (!editing || !active || photoBusy || saving) return;
+        const person = editing, workspaceId = active.workspace_id, ticket = generation, oldPath = person.photo_path;
+        const file = $('ws-photo-file').files[0];
+        if (!remove && !file) { $('ws-photo-status').textContent = 'Choose a photo first.'; return; }
+        photoBusy = true; $('ws-upload-photo').disabled = true; $('ws-remove-photo').disabled = true; $('ws-save-person').disabled = true;
+        $('ws-photo-status').textContent = remove ? 'Removing photo…' : 'Uploading private photo…';
+        let path = '';
+        try {
+            if (!remove) path = await store.uploadPhoto(workspaceId, person.id, file);
+            if (ticket !== generation) { if (path) await store.removeUnusedPhoto(path).catch(() => {}); return; }
+            const saved = await store.setPhoto(workspaceId, person, path);
+            if (ticket !== generation) return;
+            Object.assign(person, Array.isArray(saved) ? saved[0] : saved);
+            $('ws-photo-preview').replaceChildren(avatar(person, true)); $('ws-photo-file').value = '';
+            $('ws-photo-status').textContent = remove ? 'Photo removed.' : 'Private photo saved.';
+            renderPeople();
+            if (oldPath && oldPath !== path) { await store.removeUnusedPhoto(oldPath).catch(() => {}); const old = photoCache.get(oldPath); if (old?.url) URL.revokeObjectURL(old.url); photoCache.delete(oldPath); }
+        } catch (error) {
+            if (path) await store.removeUnusedPhoto(path).catch(() => {});
+            if (ticket === generation) $('ws-photo-status').textContent = message(error);
+        } finally {
+            photoBusy = false; $('ws-upload-photo').disabled = false; $('ws-save-person').disabled = false;
+            $('ws-remove-photo').disabled = !editing?.photo_path;
+        }
+    }
+    $('ws-upload-photo').addEventListener('click', () => changePhoto(false));
+    $('ws-remove-photo').addEventListener('click', () => changePhoto(true));
+    async function showJoin() {
+        const ticket = ++generation; clearPrivate(); $('ws-login').hidden = true; $('ws-password-setup').hidden = true; $('ws-join-panel').hidden = true;
+        status('Checking your private invitation…'); inviteBusy = true;
+        try {
+            const [info, account] = await Promise.all([store.previewInvite(joinToken), store.current()]);
+            if (ticket !== generation) return;
+            joinInfo = info; user = account; $('ws-sign-out').hidden = !user;
+            const matches = user?.email?.trim().toLowerCase() === info.email;
+            const mismatch = user && !matches;
+            $('ws-join-details').textContent = `${info.company} invited ${info.email} as ${info.role}.`;
+            $('ws-join-account').textContent = mismatch ? `You are signed in as ${user.email}. Use the invited account to continue.` : matches ? 'You are signed in with the invited account. Accept to join this workspace.' : info.existing ? 'Sign in with your existing password to accept. Your password will not be changed.' : 'Choose a password to create your account and join this workspace.';
+            $('ws-join-panel').hidden = false; $('ws-join-form').hidden = Boolean(mismatch); $('ws-join-switch').hidden = !mismatch;
+            $('ws-join-password-fields').hidden = Boolean(matches);
+            $('ws-join-password').required = !matches;
+            $('ws-join-password').minLength = info.existing ? 1 : 12;
+            $('ws-join-password').autocomplete = info.existing ? 'current-password' : 'new-password';
+            $('ws-join-confirm-wrap').hidden = Boolean(matches || info.existing);
+            $('ws-join-confirm').required = !matches && !info.existing;
+            $('ws-join-form').reset();
+            $('ws-join-submit').textContent = matches ? 'Accept invitation' : info.existing ? 'Sign in and join' : 'Create account and join';
+            status('Private invitation ready.');
+        } catch (error) { if (ticket === generation) { joinToken = null; status(message(error)); $('ws-login').hidden = false; } }
+        finally { inviteBusy = false; }
+    }
+    $('ws-join-switch').addEventListener('click', async () => {
+        inviteBusy = true;
+        try { await store.signOut(); await showJoin(); } catch (error) { status(message(error)); } finally { inviteBusy = false; }
+    });
+    $('ws-join-form').addEventListener('submit', async event => {
+        event.preventDefault(); if (!joinToken || !joinInfo || inviteBusy) return;
+        const button = $('ws-join-submit'), password = $('ws-join-password').value;
+        if (!user && !joinInfo.existing && password !== $('ws-join-confirm').value) { status('The passwords do not match.'); return; }
+        button.disabled = true; inviteBusy = true;
+        try {
+            if (joinInfo.existing && !user) await store.signIn(joinInfo.email, password);
+            const company = await store.joinInvite(joinToken, joinInfo.existing ? undefined : password);
+            joinToken = null; joinInfo = null; event.target.reset(); $('ws-join-panel').hidden = true;
+            await refresh(company); status('You have joined your company workspace.');
+        } catch (error) { status(message(error)); }
+        finally { inviteBusy = false; button.disabled = false; }
+    });
     if (!store || !csv) { status('Workspace is unavailable. Reload the page and try again.'); return; }
     const fragment = new URLSearchParams(location.hash.slice(1)), token = fragment.get('invite');
+    joinToken = fragment.get('join');
     // Consume credentials from the fragment, never query parameters, before other requests.
-    if (token) history.replaceState(null, '', location.pathname + location.search);
-    store.onAuthChange(() => { if (!inviteBusy && !setupPassword) refresh(); });
-    window.addEventListener('pageshow', event => { if (event.persisted && !inviteBusy) refresh(); });
+    if (token || joinToken) history.replaceState(null, '', location.pathname + location.search);
+    store.onAuthChange(() => { if (!inviteBusy && !setupPassword && !joinToken) refresh(); });
+    window.addEventListener('pageshow', event => { if (event.persisted && !inviteBusy) { if (joinToken) showJoin(); else refresh(); } });
     (async () => {
+        if (joinToken) { await showJoin(); return; }
         if (token) {
             inviteBusy = true;
             try { setupPassword = true; await store.acceptInvite(token); }
