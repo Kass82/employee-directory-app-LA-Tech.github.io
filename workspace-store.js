@@ -27,7 +27,10 @@
             if (r.data.session) check(await client.auth.setSession(r.data.session));
             return r.data.workspaceId;
         },
-        async downloadPhoto(path) { return check(await client.storage.from('workspace-photos').download(path)); },
+        async downloadPhoto(path) {
+            // The gateway checks current access and returns uncached image bytes.
+            return check(await client.functions.invoke('workspace-photo', { body: { path } }));
+        },
         async uploadPhoto(workspaceId, personId, file) {
             const types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
             if (!types[file.type] || file.size > 2097152 || !file.size) throw Error('Choose a JPG, PNG, or WebP photo up to 2 MB.');
