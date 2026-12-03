@@ -116,5 +116,38 @@ async function denied(fn, pattern) { await assert.rejects(fn, pattern || /permis
     assert.equal((await db.query('select * from public.workspace_invite_details($1)',[hash2])).rows.length,0);
     await as(ids.other);
     assert.equal((await db.query('select * from public.workspace_people where workspace_id=$1', [a])).rows.length, 0);
+    // Gateway migration closes cached direct downloads and checks live sessions.
+    await as(null, 'service_role');
+    await db.exec(`reset role;
+      create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
+      create function storage.allow_only_operation(expected text) returns boolean language sql stable as
+      $$ select coalesce(current_setting('storage.operation',true)=expected,false) $$;`);
+    await db.exec(fs.readFileSync('supabase/migrations/20261203020000_workspace_photo_gateway.sql', 'utf8'));
+    const sessionId='80000000-0000-4000-8000-000000000008';
+    await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[sessionId,ids.employee]);
+    await db.query('update public.workspace_members set active=true where workspace_id=$1 and user_id=$2',[a,ids.employee]);
+    await as(null,'service_role');
+    const access=()=>scalar('select public.workspace_photo_access($1,$2,$3)',[ids.employee,sessionId,photoPath]);
+    assert.equal(await access(),true);
+    assert.equal(await scalar('select public.workspace_photo_access($1,$2,$3)',[ids.other,sessionId,photoPath]),false);
+    assert.equal(await scalar('select public.workspace_photo_access($1,$2,$3)',[ids.employee,sessionId,otherPath]),false);
+    await as(ids.employee);
+    assert.equal((await db.query('select * from storage.objects')).rows.length,0);
+    await denied(()=>db.query('select public.workspace_photo_access($1,$2,$3)',[ids.employee,sessionId,photoPath]));
+    await db.query("select set_config('storage.operation','object.delete',false)");
+    assert.equal((await db.query('delete from storage.objects where name=$1 returning id',[photoPath])).rows.length,0);
+    await as(null,'service_role');
+    await db.query('update public.workspace_members set active=false where workspace_id=$1 and user_id=$2',[a,ids.employee]);
+    assert.equal(await access(),false);
+    await db.query('update public.workspace_members set active=true where workspace_id=$1 and user_id=$2',[a,ids.employee]);
+    await db.exec('reset role');
+    await db.query('update auth.sessions set not_after=now()-interval \'1 minute\' where id=$1',[sessionId]);
+    await as(null,'service_role');assert.equal(await access(),false);
+    await db.exec('reset role');await db.query('delete from auth.sessions where id=$1',[sessionId]);
+    await as(null,'service_role');assert.equal(await access(),false);
+    await as(ids.employee);
+    const photoCurrent=await scalar('select row_to_json(p) from public.workspace_people p where id=$1',[pa.id]);
+    await scalar('select row_to_json(public.workspace_set_photo($1,$2,$3,$4))',[a,pa.id,'',photoCurrent.updated_at]);
+    assert.equal((await db.query('delete from storage.objects where name=$1 returning id',[photoPath])).rows.length,1);
     console.log('PASS: workspace SQL, anonymous denial, company isolation, self-edit restrictions, stale edits, atomic import, invitation roles, linked identity, revocation, invitation replacement/expiry/single-use, private photo isolation, and protected photo deletion.');
 })().finally(() => db.close()).catch(error => { console.error(error); process.exitCode = 1; });
