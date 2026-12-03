@@ -345,6 +345,13 @@
         finally { inviteBusy = false; button.disabled = false; }
     });
     if (!store || !csv) { status('Workspace is unavailable. Reload the page and try again.'); return; }
+    // Invitation links can be opened in a tab that already has this page loaded.
+    // Hash-only navigation does not rerun scripts; reload once so the same secure
+    // initial invitation handling consumes the fragment before any workspace loads.
+    window.addEventListener('hashchange', () => {
+        const next = new URLSearchParams(location.hash.slice(1));
+        if (next.has('join') || next.has('invite')) location.reload();
+    });
     const fragment = new URLSearchParams(location.hash.slice(1)), token = fragment.get('invite');
     joinToken = fragment.get('join');
     // Consume credentials from the fragment, never query parameters, before other requests.
