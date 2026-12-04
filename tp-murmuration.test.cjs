@@ -36,9 +36,9 @@ function setup({ reduced = false, context = true } = {}) {
     w.eval(fs.readFileSync('tp-murmuration.js', 'utf8'));
     return { w, root, frames, samples, draws,
         load() { artwork.onload(); }, fail() { artwork.onerror(); },
-        step(seconds) {
-            for (let i = 0; i < seconds * 1000 / 34; i++) {
-                now += 34; const batch = [...frames.values()]; frames.clear(); batch.forEach(fn => fn(now));
+        step(seconds, interval = 34) {
+            for (let i = 0; i < seconds * 1000 / interval; i++) {
+                now += interval; const batch = [...frames.values()]; frames.clear(); batch.forEach(fn => fn(now));
             }
         },
         motion(value) { media.matches = value; media.change(); },
@@ -87,5 +87,13 @@ test('hidden and offscreen TP pauses without adding animation loops', () => {
         s.intersect(true); assert.equal(s.frames.size, 1);
         s.w.dispatchEvent(new s.w.Event('pagehide')); assert.equal(s.frames.size, 0);
         s.w.dispatchEvent(new s.w.Event('pageshow')); assert.equal(s.frames.size, 1);
+    } finally { s.close(); }
+});
+test('slow frames do not stretch the flock timing', () => {
+    const s = setup();
+    try {
+        s.load(); s.step(7, 1000);
+        assert.equal(s.root.dataset.flockPhase, 'flying');
+        s.step(4, 1000); assert.equal(s.root.dataset.flockPhase, 'forming');
     } finally { s.close(); }
 });

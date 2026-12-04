@@ -101,7 +101,8 @@
         raf = 0;
         if (motion.matches || document.hidden || !visible) { sync(); return; }
         if (now - last < 1000 / 30) { raf = requestAnimationFrame(frame); return; }
-        const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+        const elapsed = (now - last) / 1000;
+        const dt = Math.min(.05, elapsed); last = now; clock += elapsed;
         const t = clock % 13.8;
         const pull = t < 6 ? 1 : t < 6.8 ? 1 - ease((t - 6) / .8) : t < 10.8 ? 0 : ease((t - 10.8) / 3);
         const nextPhase = t < 6 ? 'holding' : t < 6.8 ? 'scattering' : t < 10.8 ? 'flying' : 'forming';
