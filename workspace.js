@@ -245,8 +245,8 @@
         } catch (error) { if (ticket === generation) $('ws-invite-error').textContent = message(error); }
         finally { invitePending = false; button.disabled = false; }
     });
-    $('ws-template').addEventListener('click', () => download('pictionary-team-template.csv', csv.serialize([])));
-    $('ws-export').addEventListener('click', () => { if (manager()) download('pictionary-company-profiles.csv', csv.serialize(people)); });
+    $('ws-template').addEventListener('click', () => download('the-people-team-template.csv', csv.serialize([])));
+    $('ws-export').addEventListener('click', () => { if (manager()) download('the-people-company-profiles.csv', csv.serialize(people)); });
     $('ws-clear-import').addEventListener('click', clearPreview);
     $('ws-csv').addEventListener('change', async () => {
         const file = $('ws-csv').files[0], workspaceId = active?.workspace_id, ticket = generation, fileTicket = ++fileRequest;

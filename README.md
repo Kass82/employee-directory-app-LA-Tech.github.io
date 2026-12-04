@@ -1,14 +1,14 @@
-# Pictionary — Employee Discovery & Connection
+# The People — Employee Discovery & Connection
 
-Pictionary is an employee discovery and connection app created and maintained by Omid Ahmadi. It is his independent product, focused on helping people find the right teammate, organize employee information, support onboarding, connect directly, and arrange meetings.
+The People is an employee discovery and connection app created and maintained by Omid Ahmadi. It is his independent product, focused on helping people find the right teammate, organize employee information, support onboarding, connect directly, and arrange meetings.
 
 [Open the live website](https://siromidahmadi.github.io/employee-directory-app/)
 
 ## Directory preview
 
-A fresh capture of the live Pictionary Directory, showing the current branding, search, filters, statistics, and demo profiles.
+The People uses the selected purple TP monogram and spaced uppercase wordmark throughout the website.
 
-![Current Pictionary Directory with search, filters, statistics, and demo employee cards](docs/directory-preview.png)
+![The People TP monogram logo](img/logo/the-people-wordmark.svg)
 
 ## Pages
 
@@ -38,7 +38,7 @@ Directory, Departments, About, and Contact are separate hash-selected views in `
 
 ### Appearance and interactions
 
-- Pictionary branding and a Los Angeles photo banner.
+- The People branding and a Los Angeles photo banner.
 - Compact liquid-style navigation with an integrated sun/moon theme control.
 - Saved light/dark preference, rainbow-outline Add Teammate link, rolling statistics and search terms, and card hover effects.
 - Responsive styles, keyboard focus states, and reduced-motion handling in supported interactions.
@@ -118,7 +118,7 @@ The public directory needs access to the configured Supabase project. Local chan
 | `liquid-navigation.js`, `liquid-navigation.css` | Moving navigation highlight and compact bar styles. |
 | `theme-changer.css` | Sun/moon icon-button styles. |
 | `kinetic-text.js`, `kinetic-nav.css` | Rolling search-term effect and related styles; the CSS also retains earlier MonoNav rules. |
-| `img/`, `img/logo/pictionary-wordmark.svg`, `skyphoto2.png` | Local photos, icons, logo, and banner image. |
+| `img/`, `img/logo/the-people-wordmark.svg`, `skyphoto2.png` | Local photos, icons, logo, and banner image. |
 | `data/employees.sample.json` | Reference employee data; not the live database. |
 | `employee-directory.sql` | Database setup, constraints, access policies, and storage configuration. |
 | `add-employee-location.sql`, `employee-worldwide-location.sql` | Records of the applied location-related database changes. |
@@ -221,7 +221,7 @@ The root `index.html` is only the full-screen particle search hero. **Browse dir
 
 ## Free-only development policy
 
-Current and future feature work must use free tools and free service tiers. Do not enable paid services, metered billing, paid trials, or Supabase development branches. Subscription billing for Pictionary is deferred until Omid explicitly requests a commercial launch. Free quotas still apply; this is not a claim of unlimited hosting, email, storage, or database capacity. See `AGENTS.md`.
+Current and future feature work must use free tools and free service tiers. Do not enable paid services, metered billing, paid trials, or Supabase development branches. Subscription billing for The People is deferred until Omid explicitly requests a commercial launch. Free quotas still apply; this is not a claim of unlimited hosting, email, storage, or database capacity. See `AGENTS.md`.
 
 ## Private company workspaces (pilot)
 

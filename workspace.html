@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-  <title>Company workspace | Pictionary</title>
-  <link rel="icon" type="image/svg+xml" href="img/logo/pictionary-icon.svg">
-  <link rel="stylesheet" href="workspace.css?v=invites-photos-2"><link rel="stylesheet" href="brand.css?v=purple-logo-1">
+  <title>Company workspace | The People</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo/the-people-icon.svg">
+  <link rel="stylesheet" href="workspace.css?v=the-people-tp-1"><link rel="stylesheet" href="brand.css?v=the-people-tp-1">
 </head>
 <body>
   <a class="skip-link" href="#workspace-main">Skip to workspace</a>
   <header class="ws-header">
-    <a class="pictionary-brand" href="index.html" aria-label="Pictionary home"><img src="img/logo/pictionary-wordmark.svg" alt="Pictionary" width="1620" height="360"></a>
+    <a class="the-people-brand" href="index.html" aria-label="The People home"><img src="img/logo/the-people-wordmark.svg" alt="The People" width="2050" height="555"></a>
     <nav aria-label="Main navigation"><a href="directory.html">Public directory</a><a href="workspace.html" aria-current="page">Workspace</a></nav>
     <button id="ws-sign-out" type="button" hidden>Sign out</button>
   </header>
@@ -48,7 +48,7 @@
   </main>
   <dialog id="ws-editor" aria-labelledby="ws-editor-title"><form id="ws-person-form"><div class="ws-section-title"><h2 id="ws-editor-title">Employee profile</h2><button type="button" id="ws-close-editor" aria-label="Close profile editor">Close</button></div><p id="ws-editor-error" class="ws-error" role="alert"></p><div class="ws-form-grid"><div><label for="ws-person-name">Name</label><input id="ws-person-name" name="name" required maxlength="120"></div><div><label for="ws-person-title">Job title</label><input id="ws-person-title" name="title" required maxlength="120"></div><div><label for="ws-person-department">Department</label><input id="ws-person-department" name="department" required maxlength="80"></div><div><label for="ws-person-email">Work email</label><input id="ws-person-email" name="email" type="email" required maxlength="254"></div><div class="ws-full"><label for="ws-person-location">Location</label><input id="ws-person-location" name="location" maxlength="160"></div><div class="ws-full"><label for="ws-person-bio">About me / how I can help</label><textarea id="ws-person-bio" name="bio" maxlength="2000" rows="4"></textarea></div><div class="ws-full"><label for="ws-person-skills">Skills</label><input id="ws-person-skills" name="skills" maxlength="1700" aria-describedby="ws-skills-help"><p id="ws-skills-help" class="ws-help">Separate skills with semicolons. Up to 20 skills.</p></div></div><section id="ws-photo-section"><h3>Profile photo</h3><div id="ws-photo-preview" class="ws-avatar ws-photo-preview" aria-label="Current profile photo"></div><label for="ws-photo-file">Choose a private profile photo</label><input id="ws-photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ws-photo-help"><p id="ws-photo-help" class="ws-help">JPG, PNG, or WebP, up to 2 MB. Only company members can view this photo. Uploading preserves your original image.</p><div class="ws-actions"><button id="ws-upload-photo" type="button">Upload photo</button><button id="ws-remove-photo" type="button">Remove photo</button></div><p id="ws-photo-status" role="status" aria-live="polite"></p></section><p id="ws-photo-new" class="ws-help" hidden>Save this profile first, then reopen it to add a private photo.</p><p id="ws-edit-help" class="ws-help"></p><button id="ws-save-person" type="submit" class="ws-primary">Save profile</button></form></dialog>
   <dialog id="ws-invite-dialog" aria-labelledby="ws-invite-heading"><form id="ws-invite-form"><h2 id="ws-invite-heading">Invite teammate</h2><p id="ws-invite-person"></p><p id="ws-invite-current-status" class="ws-help"></p><label for="ws-invite-role">Workspace role</label><select id="ws-invite-role"><option value="employee">Employee — edit own profile</option><option value="admin">Admin — manage company directory</option></select><p class="ws-help">Share the link privately with this person. It expires in 7 days. Replacing an invitation immediately invalidates the previous link. No email is sent.</p><p id="ws-invite-error" class="ws-error" role="alert"></p><button type="submit" class="ws-primary">Create private invitation</button><button type="button" id="ws-close-invite">Close</button></form><div id="ws-invite-result" hidden><label for="ws-invite-link">Private invitation link</label><input id="ws-invite-link" readonly autocomplete="off"><p id="ws-invite-note" class="ws-help"></p><button id="ws-copy-invite" type="button">Copy link</button></div></dialog>
-  <footer class="ws-footer">Pictionary · Find the right person. Start a connection.</footer>
-  <script src="supabase-2.118.0.js"></script><script src="supabase-config.js"></script><script src="employee-store.js?v=collaboration-1"></script><script src="workspace-store.js?v=photo-gateway-1"></script><script src="workspace-csv.js?v=1"></script><script src="workspace.js?v=invites-photos-3"></script>
+  <footer class="ws-footer">The People · Find the right person. Start a connection.</footer>
+  <script src="supabase-2.118.0.js"></script><script src="supabase-config.js"></script><script src="employee-store.js?v=collaboration-1"></script><script src="workspace-store.js?v=photo-gateway-1"></script><script src="workspace-csv.js?v=1"></script><script src="workspace.js?v=the-people-tp-1"></script>
 </body>
 </html>

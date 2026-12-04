@@ -1679,7 +1679,7 @@ if (menuButton && navigation) {
             Departments: 'Departments',
             About: 'About Our Team',
             Contact: 'Contact Us' };
-        document.title = 'Pictionary | ' + titles[page];
+        document.title = 'The People | ' + titles[page];
 
         navigation.querySelectorAll('a')
             .forEach(link => {
