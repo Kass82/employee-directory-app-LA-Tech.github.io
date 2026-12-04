@@ -36,7 +36,7 @@
     const entries = [
         { label: 'Directory', description: 'Browse the full team', href: 'directory.html#directory', icon: 'grid' },
         { label: 'Departments', description: 'Explore departments and teams', href: 'directory.html#Departments', icon: 'teams' },
-        { label: 'About', description: 'Learn about Pictionary', href: 'directory.html#About', icon: 'globe' },
+        { label: 'About', description: 'Learn about The People', href: 'directory.html#About', icon: 'globe' },
         { label: 'Contact', description: 'Visit the contact page', href: 'directory.html#Contact', icon: 'mail' }
     ];
     const searchPrompts = ['Search by name', 'Search by role', 'Search by skill', 'Search by department', 'Search by location'];
@@ -206,7 +206,7 @@
         schedulePrompt();
         if (!query) { status.textContent = ''; return; }
         if (loadState === 'idle') { loadPeople(); return; }
-        if (loadState === 'loading') { feedback('Searching Pictionary…'); return; }
+        if (loadState === 'loading') { feedback('Searching The People…'); return; }
         if (loadState === 'error') {
             feedback('Could not load the directory. Please try again.');
             const retry = document.createElement('button');
