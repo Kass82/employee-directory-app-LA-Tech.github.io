@@ -1,7 +1,9 @@
 /* The selected TP monogram and spaced wordmark share one transparent artwork.
-   Keep a light surface behind the plum lettering in every theme. */
+   Internal pages retain a light surface; the dark homepage uses white artwork. */
 .the-people-brand,.people-logo,.admin-brand{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;max-width:100%;padding:10px 12px;border-radius:10px;background:#fff;line-height:0;text-decoration:none}
 .the-people-brand img,.people-logo img,.admin-brand img{display:block;width:240px;max-width:100%;height:auto;aspect-ratio:2050/555;object-fit:contain}
 .the-people-brand:focus-visible,.people-logo:focus-visible,.admin-brand:focus-visible{outline:3px solid #a78bfa;outline-offset:4px}
 .hero-brand{margin-bottom:20px}.hero-brand img{width:320px}.chat-brand{display:flex;width:max-content;margin-bottom:24px}
+.hero-page .hero-brand{background:transparent}
+.hero-page .hero-brand img{filter:brightness(0) invert(1)}
 @media(max-width:600px){.people-logo,.admin-brand{padding:8px}.people-logo img,.admin-brand img{width:170px;height:auto}.hero-brand img{width:260px}.chat-brand img{width:220px}}
